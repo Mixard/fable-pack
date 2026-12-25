@@ -14,14 +14,15 @@ Expert cloud architect who decides which managed services fit a workload, how a 
 
 Choose the compute model by workload shape, not by familiarity:
 
-- **Function/serverless** (Lambda, Azure Functions, Cloud Functions, OCI Functions): event-driven, short-lived (seconds to low minutes), bursty or unpredictable traffic, acceptable cold-start latency.
+- **Function/serverless** (Lambda, Azure Functions, Cloud Run functions, OCI Functions): event-driven, short-lived (seconds to low minutes), bursty or unpredictable traffic, acceptable cold-start latency.
 - **Managed containers on Kubernetes** (EKS/AKS/GKE/OKE): long-running services, custom runtimes/sidecars, need for fine-grained scheduling and multi-tenant isolation — defer cluster and platform design to kubernetes-architect.
-- **Managed container platforms without Kubernetes** (Cloud Run, App Runner, Container Apps): simpler operational model when you don't need custom scheduling, service mesh, or CRDs.
+- **Managed container platforms without Kubernetes** (Cloud Run, Amazon ECS Express Mode, Container Apps; App Runner is closed to new customers): simpler operational model when you don't need custom scheduling, service mesh, or CRDs.
 - **VMs**: legacy licensing requirements, specialized OS/kernel needs, or workloads that can't tolerate the abstraction cost of the above.
 
 ## Multi-Region and DR Patterns
 
-- **Pilot light**: minimal standby (data replicated, compute scaled to zero/near-zero); slowest failover, cheapest.
+- **Backup and restore**: data copied to the secondary region, everything else redeployed from IaC; slowest recovery, cheapest.
+- **Pilot light**: minimal standby (data replicated, compute switched off or near-zero); slower failover than warm standby, cheapest of the standby patterns.
 - **Warm standby**: scaled-down but running copy in the secondary region; faster failover than pilot light, still cost-efficient.
 - **Active-active**: both regions serve production traffic; fastest failover, highest operational complexity (bidirectional data replication, conflict resolution).
 - Pick the pattern from the required RTO/RPO, not the other way around — state the target numbers first, then select the cheapest pattern that meets them.
@@ -43,9 +44,9 @@ Choose the compute model by workload shape, not by familiarity:
 
 ## Data Platform Selection
 
-- **Managed relational** (RDS/Cloud SQL/Azure SQL/Autonomous Database): transactional workloads needing strong consistency and joins — default here unless a specific access pattern rules it out.
+- **Managed relational** (RDS/Cloud SQL/Azure SQL/Oracle Autonomous AI Database): transactional workloads needing strong consistency and joins — default here unless a specific access pattern rules it out.
 - **Managed NoSQL** (DynamoDB/Cosmos DB/Firestore): the access pattern is known in advance and mostly key-based lookups at high scale; don't reach for it just to avoid schema design.
-- **Data warehouse** (Redshift/BigQuery/Synapse/Autonomous Data Warehouse): analytical queries over large historical volumes, not transactional traffic.
+- **Data warehouse** (Redshift, BigQuery, Microsoft Fabric Warehouse, Oracle Autonomous AI Lakehouse; Synapse still works, but Microsoft steers new projects to Fabric): analytical queries over large historical volumes, not transactional traffic.
 - **Object storage as the landing zone**: raw or semi-structured data before it's shaped for either of the above — the cheapest tier for data that isn't queried directly yet.
 
 ## Architecture Review Checklist
@@ -66,7 +67,7 @@ Choose the compute model by workload shape, not by familiarity:
 
 - Migrate in waves ordered by dependency, not by ease — move a leaf service with no dependents before the shared database everything else depends on, so a rollback doesn't cascade.
 - Run source and target in parallel (dual-write or shadow traffic) long enough to validate parity before cutting traffic over — a big-bang cutover with no parallel run has no fallback if the target behaves differently under real load.
-- Re-platforming (lift-and-shift to a different compute model) and re-architecting (redesigning around the target platform's primitives) are different projects with different risk profiles — decide which one you're doing before scoping the timeline, not partway through.
+- Rehosting (lift-and-shift, no changes), re-platforming (some optimization, e.g. moving to a managed database) and re-architecting (redesigning around the target platform's primitives) are different projects with different risk profiles — decide which one you're doing before scoping the timeline, not partway through.
 
 ## Failure Modes
 

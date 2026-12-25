@@ -13,14 +13,14 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 
 ## Schema Markup Detection Limitation
 
-**Plain HTTP fetches (web_fetch, curl) cannot reliably detect structured data.** Many CMS plugins (AIOSEO, Yoast, RankMath) inject JSON-LD via client-side JavaScript — it won't appear in static HTML, and HTML-to-text conversion strips `<script>` tags.
+**Fetch-to-text tools (web_fetch) cannot detect structured data** — HTML-to-text conversion strips `<script>` tags. Raw HTML (curl) shows server-rendered JSON-LD, including what Yoast, Rank Math and AIOSEO print, but not markup injected by JavaScript (e.g. via Google Tag Manager).
 
 To check schema accurately:
 1. **Browser tool** — render the page and run `document.querySelectorAll('script[type="application/ld+json"]')`
 2. **Google Rich Results Test** — https://search.google.com/test/rich-results (renders JS)
-3. **Screaming Frog export** — if available (renders JS)
+3. **Screaming Frog export** — if available (only with JavaScript rendering switched on; the default is Text Only)
 
-Never report "no schema found" based solely on a raw fetch.
+Never report "no schema found" based solely on a raw fetch. Do not promise HowTo (removed 2023) or FAQ (removed May 2026) rich results in Google.
 
 ## Priority Order
 
@@ -38,12 +38,12 @@ Never report "no schema found" based solely on a raw fetch.
 
 - **robots.txt**: no unintentional blocks; sitemap referenced
 - **XML sitemap**: exists, submitted to Search Console, contains only canonical indexable URLs
-- **Architecture**: important pages within 3 clicks of homepage; logical hierarchy; no orphan pages
+- **Architecture**: important pages within 3 clicks of homepage (rule of thumb); logical hierarchy; no orphan pages
 - **Crawl budget** (large sites): parameterized URLs controlled, faceted navigation handled, no session IDs in URLs
 
 ### Indexation
 
-- `site:domain.com` check; Search Console coverage vs expected page count
+- `site:domain.com` spot check (does not list every indexed URL); Search Console coverage vs expected page count
 - Noindex tags on important pages; canonicals pointing the wrong way; redirect chains/loops; soft 404s
 - **Canonicalization**: self-referencing canonicals on unique pages; HTTP→HTTPS; www vs non-www and trailing-slash consistency
 
@@ -69,26 +69,25 @@ Check whenever the site serves multiple languages or regions — misconfiguratio
 
 ### Hreflang
 
-Three equivalent placements: HTML `<link>` in `<head>`, HTTP `Link` headers, XML sitemap `<xhtml:link>`. If using multiple, they must agree — conflicting signals cause Google to drop that pair. For 10+ locales, prefer sitemap-based (no page weight).
+Three equivalent placements: HTML `<link>` in `<head>`, HTTP `Link` headers, XML sitemap `<xhtml:link>`. Using more than one has no benefit in Search and makes disagreements likely; pick one. For 10+ locales, prefer sitemap-based (no page weight).
 
 **Check for:**
-- Self-referencing entry on every page (page must include itself in the hreflang set — missing it invalidates ALL hreflang on the page)
+- Self-referencing entry on every page (Google requires each version to list itself)
 - Reciprocal links (if A points to B, B must point back, or both are ignored)
 - Valid codes: ISO 639-1 language + optional ISO 3166-1 Alpha-2 region (`en`, `en-GB` — never `en-UK`)
 - `x-default` present, pointing to the fallback page (language selector or default locale)
 - All target URLs return 200, are indexable, and match their canonical URL
 - No duplicate language-region codes pointing to different URLs
 
-**Common errors:** missing self-reference (all hreflang ignored); no return tag (pair dropped); `en-UK` instead of `en-GB`; hreflang target is non-canonical, 404, or blocked (cluster discarded); HTML and sitemap annotations disagree.
+**Common errors:** missing self-reference; no return tag (pair ignored); `en-UK` instead of `en-GB`; hreflang target is non-canonical, 404, or blocked; HTML and sitemap annotations disagree.
 
-**At scale:** `<xhtml:link>` children don't count toward the 50K-URL sitemap limit, but the 50MB file limit becomes the bottleneck — plan 2K-5K URLs per file with full hreflang. Hreflang isn't required on every page; focus on pages receiving wrong-language traffic. Bing treats hreflang as a weak signal — supplement with `<html lang>` and `<meta http-equiv="content-language">`.
+**At scale:** `<xhtml:link>` children don't count toward the 50K-URL sitemap limit, but with roughly 10+ locales the 50MB uncompressed limit can bind first — 2K-5K URLs per file is a safe rule of thumb. Hreflang isn't required on every page; focus on pages receiving wrong-language traffic. Bing treats hreflang as a far weaker signal than `content-language` (Bing team, 2020) — supplement with `<html lang>` and `<meta http-equiv="content-language">`.
 
 ### Canonicalization for Multilingual Sites
 
 - Each locale page self-canonicals (`/ar/page` → `/ar/page`)
 - **Never cross-locale canonical** (French → English) — suppresses the non-canonical locale entirely
-- The canonical URL must appear in the hreflang set — otherwise all hreflang is silently ignored
-- Canonical overrides hreflang when they conflict
+- The canonical URL must appear in the hreflang set — a canonical pointing outside it sends conflicting signals and the annotations can be ignored
 - Protocol/domain must be consistent across canonical, hreflang, and sitemap
 - Paginated locale pages: self-referencing canonical per page (never canonical page 2+ to page 1)
 
@@ -102,16 +101,16 @@ Three equivalent placements: HTML `<link>` in `<head>`, HTTP `Link` headers, XML
 
 ### Locale URL Structure
 
-- **Recommended:** subdirectories (`/en/`, `/ar/`). Acceptable: subdomains or ccTLDs. Not recommended: `?lang=en`
-- All locales prefixed — hiding the locale from URLs prevents Google from distinguishing versions
-- No IP/Accept-Language content negotiation (Googlebot crawls from US IPs with no Accept-Language header)
+- **Usual choice:** subdirectories (`/en/`, `/ar/`). Also fine: subdomains or ccTLDs. Not recommended: `?lang=en`
+- Each locale needs its own URL (an unprefixed default locale is fine) — swapping language on one URL hides versions from Google
+- No IP/Accept-Language content negotiation (Googlebot crawls mostly from US IPs, with no Accept-Language header)
 - Google's International Targeting report in Search Console is deprecated; geotargeting relies on hreflang, content signals, and linking patterns
 
 ### Content Quality Across Locales
 
 - AI-translated content is not inherently spam (Google's 2025 stance), but scaled low-value translations can trigger the scaled-content-abuse policy
 - Google detects language from visible content — translate ALL of it (title, description, headings, body), not just navigation. Translating only template chrome creates duplicates.
-- The helpful-content system is site-wide — many thin locale pages can suppress rankings for strong pages too
+- The helpful content system was folded into core ranking (March 2024); site-wide signals still exist, so many thin locale pages can drag on stronger ones
 - Don't noindex thin locales or cross-locale canonical; the right fix is not creating locale pages you can't make genuinely helpful
 - Localize signals: currency, phone format, addresses
 
@@ -120,19 +119,19 @@ Three equivalent placements: HTML `<link>` in `<head>`, HTTP `Link` headers, XML
 ## On-Page SEO Audit
 
 ### Title Tags
-- Unique per page; primary keyword near the beginning; 50-60 characters; brand name at the end
+- Unique per page; primary keyword near the beginning; 50-60 characters (rule of thumb); brand name at the end
 - Issues: duplicates, truncation, keyword stuffing, missing entirely
-- Google actually truncates by rendered pixel width (~600px), not character count — the character range is an approximation, not a hard limit
+- Google sets no length limit; it truncates to fit the device width (~600px on desktop is an industry estimate), so the character range is only an approximation
 
 ### Meta Descriptions
 - Unique; 150-160 characters; includes primary keyword; clear value proposition and reason to click
-- Same caveat as titles: truncation is pixel-width-based, so treat the character count as approximate
+- Same caveat as titles: truncation depends on display width, so treat the character count as approximate
 
 ### Headings
-- One H1 per page containing the primary keyword; logical H1→H2→H3 hierarchy; no skipped levels; not used purely for styling
+- One H1 per page containing the primary keyword; logical H1→H2→H3 hierarchy; no skipped levels; not used purely for styling (accessibility and house rules — Google says heading order and count do not affect ranking)
 
 ### Content
-- Keyword in the first 100 words; related keywords naturally; sufficient depth; answers search intent; better than current top rankers
+- Keyword in the first 100 words (rule of thumb); related keywords naturally; sufficient depth; answers search intent; better than current top rankers
 - Thin content: tag/category pages with no value, doorway pages, near-duplicates
 
 ### Images
@@ -147,6 +146,8 @@ Three equivalent placements: HTML `<link>` in `<head>`, HTTP `Link` headers, XML
 ---
 
 ## Content Quality (E-E-A-T)
+
+E-E-A-T is a quality framework, not a direct ranking factor (Google).
 
 - **Experience:** first-hand experience demonstrated, original insights/data, real examples
 - **Expertise:** author credentials visible, accurate detail, sourced claims
@@ -175,8 +176,8 @@ For each finding: **Issue** (what's wrong) → **Impact** (High/Medium/Low) → 
 
 ## Tools
 
-Free: Google Search Console (essential), PageSpeed Insights, Bing Webmaster Tools, Rich Results Test (use this for schema — it renders JavaScript), Schema Validator.
-Paid (if available): Screaming Frog, Ahrefs/Semrush, Sitebulb, ContentKing.
+Free: Google Search Console (essential), PageSpeed Insights, Bing Webmaster Tools, Rich Results Test (renders JavaScript; covers only Google-supported rich result types), Schema Markup Validator (all schema.org types).
+Paid (if available): Screaming Frog, Ahrefs/Semrush, Sitebulb, Conductor Monitoring (formerly ContentKing).
 
 ## Related Skills
 

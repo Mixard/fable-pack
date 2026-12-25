@@ -21,7 +21,7 @@ It does NOT accept process rituals, generic best practices, personas, or advice 
 
 **errata-workflows** accepts working methods that prevent a mistake models actually make. State each rule once, with its reason, and size the process to the task. No motivational checklists, no capitalized absolutes.
 
-**errata-marketing** accepts frameworks with concrete numbers, benchmarks, and templates.
+**errata-marketing** accepts frameworks with concrete numbers, benchmarks, and templates. A benchmark names its source and year, or the text calls it a rule of thumb.
 
 ## Format
 

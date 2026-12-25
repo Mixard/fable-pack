@@ -23,7 +23,7 @@ Most engagements combine both.
 ### Asset-specific guidance
 
 - **Interview / sales call transcripts**: extract pains, triggers, desired outcomes, exact language, objections, alternatives considered. Look for the moment they decided to seek a solution and what they tried before.
-- **Surveys**: segment by tier/use case/tenure before concluding. Flag conflicts between open-ended and multiple-choice answers (they often disagree). ~20% of responses carry most of the signal.
+- **Surveys**: segment by tier/use case/tenure before concluding. Flag conflicts between open-ended and multiple-choice answers (they often disagree).
 - **Support conversations**: mine recurring complaints, confusion points, "I wish it could..." language. Separate bugs from confusion from missing features from expectation mismatches.
 - **Win/loss and churn notes**: wins — what tipped the decision, what almost lost it; losses — price, features, fit, or timing? Segment by reason; don't average across churn causes.
 - **NPS**: passives and detractors are higher-signal than promoters for improvement work. A 9 with a specific complaint beats a 10 with no comment.
@@ -56,8 +56,8 @@ Label every insight with a confidence level:
 | **Low** | Single source; possible outlier; needs validation |
 
 - **Recency window**: weight the last 12 months more heavily — a 3-year-old transcript may reflect a different product and buyer
-- **Sample bias**: online reviewers skew toward power users with strong opinions; support tickets skew toward problems; Reddit skews technical and skeptical
-- **Minimum viable sample**: no personas or messaging conclusions from fewer than 5 independent data points per segment
+- **Sample bias**: online ratings over-represent extreme opinions (J-shaped; Hu, Pavlou & Zhang, 2009); support tickets skew toward problems; Reddit skews technical and skeptical
+- **Minimum viable sample**: no personas or messaging conclusions from fewer than 5 independent data points per segment (a floor, rule of thumb; for interviews, themes saturated within about 12 in Guest et al., 2006, and 20-30 surfaced 90-95% of needs in Griffin & Hauser, 1993)
 
 ---
 
@@ -76,7 +76,7 @@ Online communities are where customers speak without a filter.
 | Enterprise | LinkedIn, analyst reports, G2 Enterprise filter, job postings |
 
 **Quick decision guide:**
-- Have a product category? → Start with G2/Capterra reviews (yours + competitors')
+- Have a product category? → Start with G2/Capterra reviews (yours + competitors'; G2 has owned Capterra since 2026)
 - Need to know where the audience spends time? → SparkToro
 - Need raw language? → Reddit and YouTube comments
 - Need trigger events? → LinkedIn posts, job postings, "Ask HN" threads

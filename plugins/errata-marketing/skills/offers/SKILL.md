@@ -64,7 +64,7 @@ Most weak offers fail on bonuses (none), guarantees (none or wrong type), or sca
 ### Component notes
 
 - **Bonuses** should each solve an adjacent problem the core deliverable creates or leaves open (a course on cold email → bonus: a deliverability setup checklist). Additive, not inflated — "$50K of bonuses" on a $497 product reads as a scam to sophisticated buyers.
-- **Guarantee types** by risk profile: unconditional money-back (highest trust, works when refund rate is naturally low), conditional ("do the work" guarantee — refund if you completed X and got no result), performance-based (keep working free until outcome), or anti-guarantee ("all sales final" — only for truly commoditized/low-ticket). Pick the strongest one your economics survive.
+- **Guarantee types** by risk profile: unconditional money-back (highest trust, works when refund rate is naturally low), conditional ("do the work" guarantee — refund if you completed X and got no result), performance-based (keep working free until outcome), or anti-guarantee ("all sales final" — only for truly commoditized/low-ticket; it cannot remove the 14-day withdrawal right of EU consumers buying online, and digital content is exempt only with their express consent and acknowledgment). Pick the strongest one your economics survive.
 - **Scarcity must be real**: cohort start dates, genuine capacity limits, price increases with a named date, bonuses that expire because they're time-coupled (e.g., a live workshop). Fake countdown timers destroy trust permanently.
 - **Naming**: name the outcome + timeframe + mechanism where possible ("The 90-Day Pipeline Sprint" beats "Consulting Package B").
 - **Payment structure**: payment plans widen the funnel for high-ticket; a premium for the plan and a discount for pay-in-full is standard.
@@ -81,7 +81,7 @@ When the user says "my offer isn't converting":
 4. **Audit the anatomy** — which of the six components is missing or weak?
 5. **Pick ONE lever to fix this iteration** — don't rebuild everything.
 6. **Draft the changed component** — new bonus, guarantee, scarcity, name, or payment plan.
-7. **Project the lift honestly** — most single-component changes deliver 10-40% conversion lift. Anyone promising 5x is selling something. Two consecutive iterations on different levers can stack to 2-3x.
+7. **Project the lift honestly** — there is no reliable benchmark for lift from a single-component change; state it as a hypothesis and measure it. Anyone promising 5x is selling something.
 
 ---
 

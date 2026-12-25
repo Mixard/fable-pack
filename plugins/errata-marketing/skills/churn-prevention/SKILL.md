@@ -18,7 +18,7 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 | Voluntary | Customer chooses to cancel | Cancel flows, save offers, exit surveys |
 | Involuntary | Payment fails | Dunning emails, smart retries, card updaters |
 
-Voluntary is typically 50-70% of total churn; involuntary is 30-50% and usually the easier fix.
+Voluntary is roughly two-thirds of total churn and involuntary one-third (Recurly network, July 2026); the split varies widely, and involuntary is usually the easier fix.
 
 ---
 
@@ -32,7 +32,7 @@ Trigger → Exit Survey → Dynamic Save Offer → Confirmation → Post-Cancel
 
 ### Exit Survey
 
-One question, single-select with optional free text, 5-8 options max, most common reasons first (review data quarterly). "Help us improve" framing beats "Why are you leaving?"
+One question, single-select with optional free text, 5-8 options max, most common reasons first (review data quarterly). Prefer "Help us improve" framing to "Why are you leaving?"
 
 | Reason | What It Tells You |
 |--------|-------------------|
@@ -60,9 +60,9 @@ A discount won't save someone who isn't using the product; a roadmap won't save 
 
 ### Save Offer Mechanics
 
-**Discount:** 20-30% off for 2-3 months is the sweet spot. Avoid 50%+ — it trains customers to cancel for deals. Time-limit it, and show the dollar amount saved, not just the percentage.
+**Discount:** 20-30% off for 2-3 months is a good default (rule of thumb). Avoid 50%+ — it trains customers to cancel for deals. Time-limit it, and show the dollar amount saved, not just the percentage.
 
-**Pause:** 1-3 months max — longer pauses rarely reactivate. 60-80% of pausers eventually return to active. Auto-reactivate with an advance-notice email; keep data intact.
+**Pause:** 1-3 months max — longer pauses bring more disputes and cancels on resume (Churnkey, 2025). About 3 in 4 pausers eventually return (Recurly, 2026); Churnkey reports a 54% average resume rate. Auto-reactivate with an advance-notice email; keep data intact.
 
 **Downgrade:** position as "right-size your plan"; show what they keep vs lose.
 
@@ -72,7 +72,9 @@ A discount won't save someone who isn't using the product; a roadmap won't save 
 
 ### UI Principles
 
-- Keep "continue cancelling" visible at every step — no dark patterns (the FTC's Click-to-Cancel rule was struck down in 2025, but state laws — e.g. California's auto-renewal law — and other jurisdictions still require easy cancellation)
+- Keep "continue cancelling" visible at every step — no dark patterns (the FTC's Click-to-Cancel rule was vacated in July 2025 and the FTC reopened rulemaking in March 2026, but ROSCA still requires a simple way to stop recurring charges)
+- California: an online cancel flow may show a discount or retention offer only alongside a prominent "click to cancel" link or button (Bus. & Prof. Code 17602, since July 2025) — keep it on every survey and offer step
+- EU: online contracts need a withdrawal function for the 14-day withdrawal right (Directive 2023/2673, since 19 June 2026)
 - One primary offer + one fallback, not a wall of options
 - Use the customer's name and account data ("Save $47/month")
 - Mobile-friendly — many cancellations happen on mobile
@@ -85,6 +87,8 @@ The best save happens before "Cancel" is clicked.
 
 ### Risk Signals
 
+Risk levels and lead times are rules of thumb; calibrate on your own data.
+
 | Signal | Risk | Typical Lead Time |
 |--------|------|-------------------|
 | Login frequency drops 50%+ | High | 2-4 weeks before cancel |
@@ -94,7 +98,7 @@ The best save happens before "Cancel" is clicked.
 | Billing page visits increase | High | Days |
 | Team seats removed | High | 1-2 weeks |
 | Data export initiated | Critical | Days |
-| NPS drops below 6 | Medium | 1-3 months |
+| NPS score falls to detractor (0-6) | Medium | 1-3 months |
 
 ### Health Score Model
 
@@ -138,18 +142,20 @@ Pre-dunning → Smart retry → Dunning emails → Grace period → Hard cancel
 
 - Card expiry alerts 30, 15, and 7 days before expiration
 - Prompt for a backup payment method at signup
-- Card updater services (Visa/Mastercard auto-update) reduce hard declines 30-50%
-- Pre-billing notification 3-5 days before annual charges
+- Automatic card updates from the networks (Stripe covers most US-issued Visa, Mastercard, Amex and Discover cards; coverage elsewhere varies)
+- Renewal notice before annual charges — state law may set the window (California, initial term of a year or more: 15-45 days before renewal, plus an annual reminder)
 
 ### Smart Retry Logic
 
 | Decline Type | Examples | Strategy |
 |-------------|----------|----------|
-| Soft (temporary) | Insufficient funds, timeout | Retry 3-5 times over 7-10 days |
+| Soft (temporary) | Insufficient funds, timeout | Retry over about 2 weeks (Stripe Smart Retries default: up to 8 tries in 2 weeks) |
 | Hard (permanent) | Card stolen, account closed | Don't retry — request new card |
-| Authentication required | 3DS/SCA | Send customer to update payment |
+| Authentication required | 3DS/SCA | Send customer to complete authentication; a retry alone won't clear it |
 
-Retry timing: 24h → day 3 → day 5 → day 7 (with escalated email) → hard cancel with reactivation path. Tip: retry on the day-of-month the payment originally succeeded (Stripe Smart Retries does this automatically).
+Network limits: Visa bars reattempting Category 1 ("never approve") declines and caps the rest at 15 reattempts in 30 days; obey the network advice code (Stripe `network_advice_code`).
+
+Retry timing: let Smart Retries choose the times; for a manual schedule use day 1 → 3 → 7 (Stripe custom schedules allow up to three retries). Hard cancel only after the email sequence and grace period end (e.g. day 14), with a reactivation path.
 
 ### Dunning Email Sequence
 
@@ -158,11 +164,13 @@ Retry timing: 24h → day 3 → day 5 → day 7 (with escalated email) → hard 
 | 1 | Day 0 (failure) | Friendly: "Your payment didn't go through — update your card" |
 | 2 | Day 3 | Helpful reminder |
 | 3 | Day 7 | Urgency: "Your account pauses in 3 days" |
-| 4 | Day 10 | Final warning |
+| 4 | Day 10 | Account paused; final warning before cancellation |
 
-Best practices: direct link to the payment-update page (no login if possible), show what they'll lose (data, team access), never blame ("your payment failed," not "you failed to pay"), plain text outperforms designed emails for dunning.
+Best practices: direct link to the payment-update page (no login if possible), show what they'll lose (data, team access), never blame ("your payment failed," not "you failed to pay"), prefer plain text to designed emails for dunning (rule of thumb; test it).
 
 ### Recovery Benchmarks
+
+Working targets (rules of thumb, not published benchmarks); compare with your processor's recovery analytics.
 
 | Metric | Poor | Average | Good |
 |--------|------|---------|------|
@@ -175,13 +183,15 @@ Best practices: direct link to the payment-update page (no login if possible), s
 
 ## Metrics & Measurement
 
+Targets are rules of thumb; tools count a "save" differently.
+
 | Metric | Formula | Target |
 |--------|---------|--------|
 | Monthly churn rate | Churned / start-of-month customers | <5% B2C, <2% B2B |
 | Net revenue churn | (Lost MRR - expansion MRR) / start MRR | Negative (net expansion) |
 | Cancel flow save rate | Saved / cancel sessions | 25-35% |
 | Offer acceptance rate | Accepted / shown | 15-25% |
-| Pause reactivation | Reactivated / paused | 60-80% |
+| Pause reactivation | Reactivated / paused | 55-75% |
 | Dunning recovery | Recovered / failed payments | 50-60% |
 
 **Cohort analysis:** segment churn by acquisition channel, plan, tenure (when do most cancels happen — day 30/60/90?), cancel reason, and save-offer type. Track saved-customer LTV — a "save" who churns 30 days later wasn't saved.
@@ -192,18 +202,18 @@ Best practices: direct link to the payment-update page (no login if possible), s
 
 ## Common Mistakes
 
-- No cancel flow at all — even a survey + one offer saves 10-15%
+- No cancel flow at all — even a survey + one offer saves some (10-15% is a rough expectation)
 - Hiding the cancel button — breeds resentment, bad reviews, and regulatory risk
 - The same offer for every reason
 - Discounts too deep (50%+) — trains cancel-and-return behavior
-- Ignoring involuntary churn — often the easiest 30-50% to fix
+- Ignoring involuntary churn — often the easiest third of churn to fix
 - Guilt-trip copy ("Are you sure you want to abandon us?")
 - Pauses beyond 3 months
 - No post-cancel reactivation path or win-back sequence
 
 ## Tools
 
-Retention platforms: Churnkey (adaptive offers, ~34% avg save rate), ProsperStack, Raaft, Chargebee Retention. Dunning: built into Stripe (Smart Retries + card updater), Chargebee, Paddle, Recurly.
+Retention platforms: Churnkey (adaptive offers), ProsperStack, Raaft, Chargebee Retention, Stripe retention rules (offers inside the customer portal). Dunning: built into Stripe (Smart Retries + card updater), Chargebee, Paddle, Recurly.
 
 ## Related Skills
 

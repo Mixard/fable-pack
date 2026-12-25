@@ -42,7 +42,8 @@ Accessibility is wired in from the start rather than added as a pass at the end.
 
 Non-negotiable checks on every interactive component, before merge:
 
-- Every interactive element is reachable and operable by keyboard alone (Tab/Shift+Tab to reach it, Enter/Space to activate it).
+- Every interactive element is reachable and operable by keyboard alone (Tab/Shift+Tab to reach it, Enter/Space to activate buttons, Enter for links).
+  Composite widgets (tabs, menus, radio groups, grids) take one Tab stop and move focus inside with arrow keys (ARIA APG).
   Mouse-only interactions (hover-only menus, a `div` with `onClick`) exclude keyboard and switch-device users.
 - A visible focus indicator is present and is never suppressed with `outline: none` without a replacement.
 - Semantic HTML first (`<button>`, `<nav>`, `<dialog>`).
@@ -54,7 +55,7 @@ Non-negotiable checks on every interactive component, before merge:
   Focus escaping into content behind the modal is one of the most common a11y regressions.
 - Form validation errors are associated with their field via `aria-describedby` (or equivalent) and are not conveyed by color alone.
   A red border with no text or programmatic association is invisible to a screen reader and to colorblind users.
-- For full WCAG 2.2 success-criteria numbers, contrast ratios, and target-size specifics, use the `wcag22-reference` skill rather than re-deriving them here.
+- WCAG 2.2 AA numbers used most: contrast 4.5:1 for text, 3:1 for large text and UI components; targets at least 24x24 CSS px or spaced apart. For the rest use the `wcag22-reference` skill if it is installed.
 
 ## Rendering-Strategy Decision Rules
 
@@ -69,6 +70,8 @@ Non-negotiable checks on every interactive component, before merge:
 - **Fast shell with slow data mixed together on one page** -> stream the shell immediately and let slow sections resolve later with Suspense boundaries, instead of blocking the whole response on the slowest data source.
 - Default to Server Components for anything that only fetches and renders data; add `'use client'` only at the leaf components that actually need interactivity, state, or browser-only APIs.
   Marking a whole subtree client-side because one leaf needs a click handler forces the rest to ship and hydrate as JS for no reason.
+
+- Next.js 16 with `cacheComponents: true` (on in new `create-next-app` defaults) decides this per component, not per route: `'use cache'` + `cacheLife` for cached output, `<Suspense>` for request-time data, and the `dynamic`/`revalidate`/`fetchCache` segment configs are replaced.
 
 ## Error and Loading State Rules
 

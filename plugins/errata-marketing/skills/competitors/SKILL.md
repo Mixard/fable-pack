@@ -13,7 +13,7 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 
 ## Core Principles
 
-1. **Honesty builds trust** — acknowledge competitor strengths, be accurate about your limitations. Readers are comparing; they will verify claims. AI engines also cross-reference competitor feature claims and de-rank pages that lie.
+1. **Honesty builds trust** — acknowledge competitor strengths, be accurate about your limitations. Readers are comparing; they will verify claims. Comparisons must be truthful and verifiable, with dated prices: US law makes false claims about your own or a competitor's product actionable (Lanham Act §43(a)); the EU permits comparative ads only if they are not misleading, compare verifiable features objectively, and do not denigrate or ride on the competitor's marks (Directive 2006/114/EC, Art. 4).
 2. **Depth over surface** — go beyond feature checklists; explain *why* differences matter with use cases.
 3. **Help them decide** — be explicit about who you're best for AND who the competitor is best for.
 4. **Centralize competitor data** — one source of truth per competitor so updates propagate to every page.
@@ -97,7 +97,7 @@ Update cadence: quarterly pricing/feature verification; full refresh annually; i
 ## SEO Notes
 
 - Internal-link related competitor pages together; link from feature pages to relevant comparisons; create a hub page for all competitor content
-- FAQ schema for questions like "What is the best alternative to [Competitor]?"
+- Visible FAQ for questions like "What is the best alternative to [Competitor]?" (Google stopped showing FAQ rich results in May 2026)
 
 ## Output Format
 
@@ -115,5 +115,5 @@ Update cadence: quarterly pricing/feature verification; full refresh annually; i
 ## Related Skills
 
 - Use the **programmatic-seo** skill to build comparison pages at scale
-- Use the **ai-seo** skill to make these pages citable by AI engines (comparison content is the most-cited type)
+- Use the **ai-seo** skill to make these pages citable by AI engines (comparison pages are a small share of AI citations, ~2% in Wix AI Search Lab, 2026; listicles lead)
 - Use the **customer-research** skill for review mining on competitors

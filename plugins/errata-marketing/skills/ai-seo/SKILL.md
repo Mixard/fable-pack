@@ -17,7 +17,7 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 
 | Platform | How It Works | Source Selection |
 |----------|-------------|------------------|
-| Google AI Overviews | Summarizes top-ranking pages | Strong correlation with traditional rankings |
+| Google AI Overviews | Retrieves from the Google index, with query fan-out | Core ranking systems; ~38% of cited URLs rank top 10 for the query (Ahrefs, 2026) |
 | ChatGPT (search) | Searches web, cites sources | Wider range, not just top-ranked |
 | Perplexity | Always cites with links | Favors authoritative, recent, well-structured content |
 | Gemini | Google's assistant | Google index + Knowledge Graph |
@@ -27,19 +27,19 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 **Key difference:** traditional SEO gets you ranked; AI SEO gets you **cited**. A well-structured page can get cited even ranking on page 2-3 — AI systems select sources on quality, structure, and relevance, not just rank.
 
 **Critical stats:**
-- AI Overviews appear in ~45% of Google searches and reduce clicks to websites by up to 58%
-- Brands are 6.5x more likely to be cited via third-party sources than their own domains
-- Optimized content gets cited ~3x more often; statistics and citations boost visibility 40%+
+- AI Overview prevalence varies widely by tracker and query set; when one appears, the top-ranking page's CTR is ~58% lower (Ahrefs, December 2025 data)
+- In top-of-funnel commercial queries, brands are mentioned via third-party sources ~6.5x more often than via their own domains (AirOps, 2025)
+- Adding statistics, quotations and citations raised visibility in generative answers by up to ~40% in a benchmark (GEO paper, KDD 2024)
 
-These figures come from 2024-2025 studies and shift fast — re-verify before citing to clients.
+These figures shift fast — re-verify before citing to clients.
 
 ### Google's Official Stance vs Multi-Platform Reality
 
-**Google's position:** AI Overviews and AI Mode are rooted in core Search ranking. No special markup or files required; don't chunk content for AI; don't write separate content for AI (risks the scaled-content-abuse spam policy); people-first E-E-A-T content wins; no AI-specific Search Console reporting.
+**Google's position:** AI Overviews and AI Mode are rooted in core Search ranking. No special markup or files required; don't chunk content for AI; don't write separate content for AI (risks the scaled-content-abuse spam policy); people-first E-E-A-T content wins. Search Console now has generative AI performance reports and a control to exclude a site from Search generative AI features (2026).
 
-**Other engines (ChatGPT, Claude, Perplexity, Copilot) behave differently:** they actively reward extractable structure (answer blocks, FAQs, comparison tables), parse `llms.txt` and machine-readable files, and cite third-party sources (Reddit, Wikipedia, review sites) more heavily than top-ranked pages.
+**Other engines (ChatGPT, Claude, Perplexity, Copilot) differ:** their source mix is different, often leaning on third-party sources (Reddit, Wikipedia, review sites). None of them documents using `llms.txt` for search ranking or citation.
 
-**Practical resolution:** structural patterns (40-60 word answer blocks, FAQ schema, comparison tables) materially help non-Google engines and don't hurt Google — they're just good content organization. For Google specifically: optimize for people and core Search. When in doubt: write for people, organize for clarity.
+**Practical resolution:** structural patterns (short answer blocks, FAQ sections, comparison tables) are good content organization that does not hurt Google; their lift on other engines is practitioner experience, not documented. For Google specifically: optimize for people and core Search. When in doubt: write for people, organize for clarity.
 
 ### Query Fan-Out (Google AI)
 
@@ -64,14 +64,14 @@ Google's AI features generate concurrent related queries under the hood and retr
 - Named author with credentials? Updated within 6 months?
 - Headings matching query patterns? AI bots allowed in robots.txt?
 
-**Step 4 — AI bot access.** Each platform has its own crawler; blocking it means that platform can't cite you:
-- **GPTBot** / **ChatGPT-User** — OpenAI
-- **PerplexityBot** — Perplexity
-- **ClaudeBot** / **anthropic-ai** — Anthropic
-- **Google-Extended** — Gemini and AI Overviews
-- **Bingbot** — Copilot
+**Step 4 — AI bot access.** Search crawlers, training crawlers and user-triggered fetchers are separate tokens:
+- **OpenAI** — `OAI-SearchBot` (ChatGPT search; block it and you drop out of search answers), `GPTBot` (training only), `ChatGPT-User` (user-initiated; robots.txt may not apply)
+- **Perplexity** — `PerplexityBot` (search), `Perplexity-User` (user-initiated; generally ignores robots.txt)
+- **Anthropic** — `Claude-SearchBot` (search), `Claude-User` (user-initiated), `ClaudeBot` (training); `anthropic-ai` is no longer listed
+- **Google** — `Googlebot` feeds AI Overviews and AI Mode (opt out via the Search Console control or snippet directives); `Google-Extended` covers Gemini training and grounding and does not affect Search or AI Overviews
+- **Microsoft** — `Bingbot` (Bing and Copilot)
 
-Middle ground: block training-only crawlers (e.g., **CCBot**) while allowing the search-and-cite bots above.
+Middle ground: block training tokens (`GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`) and allow the search crawlers. Blocking `Google-Extended` also limits grounding in the Gemini app.
 
 ---
 
@@ -83,34 +83,34 @@ AI systems extract passages, not pages. Content block patterns: definition block
 
 Structural rules:
 - Lead every section with the direct answer — don't bury it
-- Keep key answer passages to **40-60 words** (optimal for snippet extraction)
+- Keep key answer passages to **40-60 words** (rule of thumb for extraction)
 - H2/H3 headings phrased the way people ask queries
 - Tables beat prose for comparisons; numbered lists beat paragraphs for processes
 - One clear idea per paragraph
 
 ### Pillar 2 — Authority (make it citable)
 
-**Princeton GEO research (KDD 2024, measured on Perplexity)** ranked optimization methods:
+**Princeton GEO research (KDD 2024)** compared optimization methods:
 
-| Method | Visibility Boost |
+| Method | Visibility Change |
 |--------|:---------------:|
-| Cite sources | +40% |
-| Add statistics | +37% |
-| Add quotations (expert, named) | +30% |
-| Authoritative tone | +25% |
-| Improve clarity | +20% |
+| Add quotations | +41% |
+| Add statistics | +31% |
+| Fluency optimization | +28% |
+| Cite sources | +28% |
 | Technical terms | +18% |
-| Unique vocabulary | +15% |
-| Fluency optimization | +15-30% |
-| Keyword stuffing | **-10% (actively hurts)** |
+| Easy-to-understand language | +14% |
+| Authoritative tone | +10% |
+| Unique words | +6% |
+| Keyword stuffing | **-8% (hurts)** |
 
-Best combination: fluency + statistics. Low-ranking sites benefit most — up to 115% visibility increase with citations.
+Relative gains in position-adjusted word count on the authors' own GPT-3.5 engine; on Perplexity (200 queries) the best methods gained 22-37% depending on the metric. Best combination: fluency + statistics. Low-ranking sites benefit most — up to 115% for a 5th-ranked source using Cite Sources, while the top-ranked one lost visibility.
 
 Also: dates on all statistics, original research over summaries, "According to [Source]" framing, author bios with relevant expertise, "Last updated" displayed, quarterly refreshes for competitive topics.
 
 ### Pillar 3 — Presence (be where AI looks)
 
-Third-party sources matter more than your own site: Wikipedia (7.8% of all ChatGPT citations), Reddit (1.8%), industry publications, review sites (G2/Capterra/TrustRadius), YouTube (frequently cited by AI Overviews), Quora. (2024-2025 figures, shifting fast — re-verify before citing to clients.)
+Third-party sources matter more than your own site: Wikipedia (7.8% of all ChatGPT citations), Reddit (1.8%), industry publications, review sites (G2/Capterra/TrustRadius), YouTube (frequently cited by AI Overviews), Quora. (Wikipedia and Reddit shares: Profound, August 2024 to June 2025; shifting fast — re-verify before citing to clients.)
 
 Actions: keep your Wikipedia presence accurate, participate authentically on Reddit, get into industry roundups, maintain review-platform profiles, create YouTube content for key how-to queries.
 
@@ -118,7 +118,7 @@ Actions: keep your Wikipedia presence accurate, participate authentically on Red
 
 ## Machine-Readable Files for AI Agents
 
-Not required for Google — but non-Google engines and autonomous buying agents parse them. If your pricing is locked behind JS rendering or a "contact sales" wall, agents skip you and recommend competitors they can read.
+Optional. Google Search ignores them, no major engine documents using them for citations, and 97% of `llms.txt` files got no requests in May 2026 (Ahrefs). Agents can still read them when pointed there. If your pricing is locked behind JS rendering or a "contact sales" wall, agents skip you and recommend competitors they can read.
 
 **`/pricing.md`** at site root — structured pricing:
 
@@ -155,7 +155,7 @@ Best practices: consistent units, specific limits (not just feature names), what
 | Reviews | Review, AggregateRating |
 | Company | Organization |
 
-Proper schema correlates with 30-40% higher AI visibility on non-Google engines. Google: "not required for generative AI search," but recommended for overall SEO.
+Adding JSON-LD to already-cited pages produced no major citation uplift (Ahrefs, 1,885 pages, 2026). Google: not required for generative AI search, but useful for rich results; it no longer shows HowTo or FAQ rich results.
 
 ### Agentic Experiences
 
@@ -167,17 +167,19 @@ Agents access sites via visual rendering, DOM inspection, and the accessibility 
 
 | Content Type | Citation Share |
 |-------------|:-------------:|
-| Comparison articles | ~33% |
-| Definitive guides | ~15% |
-| Original research/data | ~12% |
-| Best-of/listicles | ~10% |
-| Product pages | ~10% |
-| Opinion/analysis | ~10% |
-| How-to guides | ~8% |
+| Listicles | ~22% |
+| Articles | ~17% |
+| Product pages | ~14% |
+| Category pages | ~11% |
+| Discussions | ~8% |
+| How-to guides | ~6% |
+| Comparison pages | ~2% |
+
+Wix AI Search Lab, 2026: ~1M citations from ChatGPT, Google AI Mode and Perplexity; the mix shifts with query intent.
 
 Underperformers: unstructured blog posts, thin marketing-fluff product pages, gated content (AI can't read it), undated/unattributed content, PDF-only content.
 
-**Citation ≠ recommendation.** Getting cited means your content was consulted; getting *recommended* (onto the shortlist) is governed by web-wide consensus — reviews, forums, analysts. Self-promotional "best [category]" listicles can backfire for emerging brands: in one 100-query B2B study, 69% of AI Overview citations earned by self-promotional listicles appeared in answers recommending competitors instead.
+**Citation ≠ recommendation.** Getting cited means your content was consulted; getting *recommended* (onto the shortlist) is governed by web-wide consensus — reviews, forums, analysts. Self-promotional "best [category]" listicles can backfire for emerging brands: in a 100-query B2B study (Lily Ray, 2026), 69% of the time AI Overviews cited a brand's self-ranking listicle they left that brand out of the recommendation.
 
 ---
 
@@ -185,24 +187,24 @@ Underperformers: unstructured blog posts, thin marketing-fluff product pages, ga
 
 Track: AI Overview presence for your queries, brand citation rate, share of AI voice vs competitors, citation sentiment, which pages get cited.
 
-Tools: Otterly AI, Peec AI, ZipTie, LLMrefs. DIY: monthly, run your top 20 queries through ChatGPT, Perplexity, and Google; log who's cited; track month-over-month. For Google there is no AI-specific Search Console reporting — standard reports are the measurement.
+Tools: Otterly AI, Peec AI, ZipTie, LLMrefs. DIY: monthly, run your top 20 queries through ChatGPT, Perplexity, and Google; log who's cited; track month-over-month. For Google, use Search Console's generative AI performance report; for Copilot and Bing, AI Performance in Bing Webmaster Tools.
 
 ---
 
 ## What NOT to Do
 
 1. Write separate content "for AI" — risks Google's scaled-content-abuse policy
-2. Chunk pages into AI-bait fragments — Google explicitly advises against it
+2. Chunk pages into AI-bait fragments — Google says it is unnecessary
 3. Mass-generate thin variations for ranking manipulation
 4. Fabricate citations or bulk-spam Reddit/Wikipedia
 5. Block AI crawlers you want citations from
 6. Hide main content behind JS that doesn't render
 7. Skip E-E-A-T fundamentals — author identity, first-hand experience, transparent sourcing
 8. Gate all your best content
-9. Keyword-stuff — it reduces AI visibility by ~10%, unlike traditional SEO where it's merely ineffective
+9. Keyword-stuff — it scored ~10% below baseline on Perplexity (GEO paper) and violates Google's spam policies
 
 ## Related Skills
 
 - Use the **seo-audit** skill for traditional technical/on-page audits (the foundation)
-- Use the **competitors** skill for comparison pages — the most-cited content type
+- Use the **competitors** skill for comparison pages
 - Use the **directory-submissions** skill for the high-DR third-party presence AI engines pull from

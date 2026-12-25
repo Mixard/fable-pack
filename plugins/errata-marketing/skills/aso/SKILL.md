@@ -1,6 +1,6 @@
 ---
 name: aso
-description: Audit and optimize App Store and Google Play listings — platform indexation rules (what Apple vs Google indexes), character/byte limits, a weighted 6-dimension scoring rubric, brand-maturity-tiered evaluation, and conversion benchmarks (video lift, screenshot behavior). Use when the user shares an app store URL, asks why downloads are low, or wants keyword/listing optimization.
+description: Audit and optimize App Store and Google Play listings — platform indexation rules (what Apple vs Google indexes), character/byte limits, a weighted 6-dimension scoring rubric, brand-maturity-tiered evaluation, and conversion guidance (video, screenshots). Use when the user shares an app store URL, asks why downloads are low, or wants keyword/listing optimization.
 ---
 
 # ASO Audit
@@ -27,7 +27,7 @@ Fetch the listing and extract every available field:
 
 **Google Play:** title (30), short description (80), full description (4,000 chars — IS indexed), category + tags, feature graphic, screenshots, video, rating + count, reviews, price/IAP, last updated, what's new, downloads range, data safety, languages.
 
-Stores render client-side — if the fetch is incomplete, note gaps and ask the user to paste missing fields. Screenshots/captions can't be extracted from HTML: take a browser screenshot of the listing page, or ask the user for one.
+If the fetch is incomplete, note gaps and ask the user to paste missing fields. Caption text sits inside the screenshot images, so text extraction misses it: take a browser screenshot of the listing page, or ask the user for one.
 
 ## Phase 1.5 — Assess Brand Maturity
 
@@ -91,26 +91,27 @@ Report rules: every recommendation specific ("Change subtitle from X to Y," with
 - Promotional text (170 chars) does NOT affect search (Apple confirmed)
 - Never repeat words across title/subtitle/keyword field — Apple indexes each word once
 - Keyword field format: commas, no spaces ("photo,editor,filter")
-- Screenshots: up to 10 per device; first 3 visible in search — ~90% of users never scroll past the 3rd
-- Screenshot captions are indexed (AI extraction, since June 2025)
-- In-app events: max 10 published, max 31 days each; indexed and appear in search
-- Custom Product Pages (up to 70) appear in organic search; industry-reported estimate of +5.9% average conversion lift (not an Apple-published figure)
-- App preview video: up to 3, 15-30s, autoplays muted — +20-40% conversion lift
-- SKStoreReviewController: max 3 rating prompts per 365 days
+- Screenshots: up to 10 per device; the first 1-3 show in search results (when there is no preview video), so lead with the strongest
+- Screenshot captions as a ranking input: reported by ASO vendors since June 2025, not confirmed by Apple
+- App name and company name are already searchable — don't repeat them in the keyword field
+- In-app events: max 10 published (15 approved), max 31 days each; appear in search
+- Custom Product Pages (up to 70) can appear in organic search for keywords you assign; Apple reports +2.5 points average conversion when referring people to one (vs 1.6% on default pages)
+- App preview video: up to 3, 15-30s, autoplays muted (lift figures are vendor data; A/B test it)
+- Rating prompts (`requestReview`; `SKStoreReviewController` is deprecated since iOS 18): max 3 per 365 days
 - Apple has human editorial curation — design quality matters more
 
 ### Google Play — Key Facts
 
-- Indexed text = Title (30) + Short description (80) + Full description (4,000 — target 2-3% keyword density, naturally)
+- Indexed text = Title (30) + Short description (80) + Full description (4,000 — use keywords naturally; 2-3% density is a rule of thumb, not a Google figure)
 - No hidden keyword field — all keywords must be in visible text; NLP detects and penalizes stuffing
-- Prohibited in title: emojis, ALL CAPS, "best"/"#1"/"free", CTAs (enforced since 2021)
+- Prohibited in title: emojis, ALL CAPS (unless the brand name), "best"/"#1"/"free" and other ranking or price claims (enforced since 2021)
 - Screenshots: min 2, **max 8** per device (not 10 like Apple)
-- Feature graphic (1024x500 exact) required for featured placements
-- Video does NOT autoplay — only ~6% tap play (low ROI vs iOS)
-- **Android Vitals directly affect ranking**: crash rate >1.09% or ANR >0.47% = reduced visibility (verify these thresholds against current Play Console docs — they change)
-- Promotional Content: submit 14 days early for featuring; participating apps see ~2x explore acquisitions
+- Feature graphic (1024x500 exact) required to publish the listing
+- Preview video (YouTube URL) may autoplay muted for up to 30s; otherwise a play button sits on the feature graphic
+- **Android Vitals directly affect visibility**: user-perceived crash rate 1.09% or ANR 0.47% overall (8% on one phone model), excessive partial wake locks 5%, plus memory thresholds (Android developer docs, 2026 — these change)
+- Promotional Content: submit 14 days early for featuring; Google says apps requesting featuring can see 2x+ explore acquisitions during the window
 - Custom Store Listings: up to 50 (target churned users, countries, ad campaigns)
-- Store Listing Experiments: up to 3 variants, run 7+ days, 1 experiment at a time
+- Store Listing Experiments: up to 2 variants plus current, run 7+ days; one default graphics experiment or up to 5 localized at once
 
 ### What Apple Indexes vs What Google Indexes
 
@@ -120,10 +121,10 @@ Report rules: every recommendation specific ("Change subtitle from X to Y," with
 | Subtitle / short desc | Yes | Yes |
 | Keyword field | Yes (hidden) | Does not exist |
 | Long description | No | Yes (heavily) |
-| Screenshot captions | Yes (since 2025) | No |
-| In-app events | Yes | N/A (LiveOps instead) |
-| Developer name | No | Partial |
-| IAP names | Yes | Yes |
+| Screenshot captions | Unconfirmed | No |
+| In-app events | Yes | N/A (Promotional content instead) |
+| Developer name | Yes | Partial |
+| IAP names | Promoted IAPs | Yes |
 
 ---
 
@@ -132,8 +133,8 @@ Report rules: every recommendation specific ("Change subtitle from X to Y," with
 **Always flag (all tiers):**
 - [ ] Rating below 4.0
 - [ ] Last update > 3 months ago
-- [ ] Google Play description with no keyword strategy (under ~1% density)
-- [ ] Google Play missing feature graphic
+- [ ] Google Play description with no keyword strategy (under ~1% density, rule of thumb)
+- [ ] Google Play feature graphic weak or outdated
 - [ ] Apple keyword field likely repeating title/subtitle words
 - [ ] Category mismatch — less competition available in another category
 - [ ] Fewer than 5 screenshots

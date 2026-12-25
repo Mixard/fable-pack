@@ -21,10 +21,10 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 
 1. **Unique value per page** — not just swapped variables in a template. The more differentiated, the better.
 2. **Proprietary data wins.** Data defensibility hierarchy: proprietary (you created it) > product-derived (from your users) > user-generated (your community) > licensed (exclusive access) > public (anyone can use — weakest).
-3. **Subfolders, not subdomains** — subfolders consolidate domain authority, subdomains split it. Good: `yoursite.com/templates/resume/`. Bad: `templates.yoursite.com/resume/`.
+3. **Subfolders by default** — SEO practitioners find they share authority better than subdomains; Google's starter guide says either is fine, so pick what suits the business. Good: `yoursite.com/templates/resume/`. Bad: `templates.yoursite.com/resume/`.
 4. **Genuine search intent match** — pages must actually answer what people search for.
 5. **Quality over quantity** — 100 great pages beat 10,000 thin ones.
-6. **Avoid penalties** — no doorway pages, keyword stuffing, or duplicate content.
+6. **Avoid penalties** — no doorway pages, scaled content abuse (many low-value pages made to rank, however produced), keyword stuffing, or duplicate content.
 
 ---
 
@@ -97,7 +97,7 @@ Avoid orphan pages: every page reachable from the main site, XML sitemap coverag
 
 - Prioritize high-volume patterns first
 - Noindex very thin variations
-- Manage crawl budget; separate sitemaps by page type
+- Manage crawl budget (`noindex` pages still get crawled; block what should never be crawled in robots.txt); separate sitemaps by page type
 
 ---
 

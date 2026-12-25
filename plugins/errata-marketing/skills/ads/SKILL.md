@@ -37,7 +37,7 @@ Naming convention: `[Platform]_[Objective]_[Audience]_[Offer]_[Date]` (e.g., `ME
 ### Budget Allocation
 
 - Testing phase (first 2-4 weeks): 70% proven, 30% testing new audiences/creative
-- Scaling: consolidate into winners; **increase budgets ~20% at a time — never 30%+ in one move** (resets platform learning); wait 3-5 days between increases
+- Scaling: consolidate into winners; **increase budgets ~20% at a time, not 30%+ in one move**; wait 3-5 days between increases (rule of thumb: Meta says large budget changes may restart learning but publishes no percentage; Google says budget changes do not trigger Learning status)
 
 ---
 
@@ -47,16 +47,18 @@ Knowing your audience deeply is still the highest-leverage work — demographics
 
 ### Where to apply audience knowledge, by platform
 
+The percentages are rough rules of thumb, not measured data.
+
 | Platform | Into creative | Into targeting filters | Notes |
 |----------|:---:|:---:|-------|
-| Meta (post-Andromeda) | 80%+ | 20% | Broad + specific creative wins; interest-stacking now actively hurts |
-| Google Search | 40% | 60% | Keywords still dominate — match types, negatives drive performance |
-| Google PMax / Demand Gen | 70% | 30% | Audience signals advisory; creative + feed quality dominate |
+| Meta (post-Andromeda) | 80%+ | 20% | Broad + specific creative wins; interest-stacking tends to underperform |
+| Google Search | 40% | 60% | Keywords still dominate (match types, negatives); AI Max adds keywordless matching and DSA auto-upgrades to it from Feb 2027 |
+| Google PMax / Demand Gen | 70% | 30% | PMax signals are advisory, Demand Gen optimized targeting can expand past your audiences; creative + feed quality dominate |
 | LinkedIn | 40% | 60% | Firmographic filters still precise; creative makes the click |
 | TikTok | 70% | 30% | Broad + native-feeling creative |
 | Twitter/X | 50% | 50% | Interest/follower targeting still meaningful |
 
-Mapping audience data to creative: demographics → identity-trigger keywords in headlines; pains/fears → headline + first line; hopes → transformation copy + CTAs; objections → objection-handling retargeting ads; their vocabulary → the entire copy voice; customer base → lookalikes (base on best customers by LTV, not all customers).
+Mapping audience data to creative: demographics → identity-trigger keywords in headlines; pains/fears → headline + first line; hopes → transformation copy + CTAs; objections → objection-handling retargeting ads; their vocabulary → the entire copy voice; customer base → lookalikes (base on best customers by LTV, not all customers; LinkedIn retired lookalikes in 2024, use Predictive Audiences there).
 
 **Common failure mode:** compensating for weak creative with hyper-precise targeting — a small audience that all see a bad ad. Better: 5 creative variants each speaking to a different segment, broad targeting, let the algorithm match.
 
@@ -64,25 +66,25 @@ Mapping audience data to creative: demographics → identity-trigger keywords in
 
 ## Modern Meta Playbook (Andromeda era)
 
-Meta's Andromeda algorithm (2025) changed the game. The old playbook (interest stacking, polished video, single-winner scaling) underperforms.
+Meta's Andromeda ad-retrieval engine (announced December 2024, rolled out through 2025) changed the game. The old playbook (interest stacking, polished video, single-winner scaling) underperforms.
 
 **Note:** the figures in this section (e.g., zombie-campaign resurrection rates) are practitioner-reported patterns from 2025, not published by Meta — re-verify against current Meta guidance before large budget decisions.
 
 ### Creative volume is the constraint (statics > polished video)
 - The algorithm needs constant fresh creative or it fatigues
-- Statics often outperform video: Meta can deliver more statics per session (cheaper delivery), and they're ~10x cheaper/faster to produce, enabling the needed volume
+- Statics often outperform video, and they're far cheaper and faster to produce, enabling the needed volume
 - Dedicate ~1 hour/week to producing fresh creatives for the winning offer. Volume > polish.
 
 ### Creative IS the targeting
 - Target broadly (country only) and let the creative do the targeting
-- Long-form ad copy works better than short in this era — a wider context window for the algorithm to understand who to show it to
+- Test long-form ad copy against short: practitioners report long often wins, while Meta's Ads Guide recommends 50-150 characters of primary text for Facebook Feed
 - Test it: duplicate your best interest-stacked ad, strip all targeting to just country, run side-by-side 7 days, compare CPAs. Broad typically wins.
 
 ### The one-keyword hack (identity triggers)
 Duplicate a winning ad with a niche keyword inserted: "get 462 leads per week" → "get 462 **dental** leads per week" / "...**lawyer** leads...". The keyword is an identity trigger for the viewer AND a targeting signal for the algorithm. Drops CPL and opens audience pockets a generic ad can't reach.
 
 ### AI variant farming
-Feed a winning ad to an LLM: "Read this ad and be the author. If I show your next ad to 100 people, not 1 in 100 should tell it's a different writer. Now write it for [demographic/niche]." Apply in sequence: body copy → headlines → creative. Drop all variants in one CBO and let Meta allocate.
+Feed a winning ad to an LLM: "Read this ad and be the author. If I show your next ad to 100 people, not 1 in 100 should tell it's a different writer. Now write it for [demographic/niche]." Apply in sequence: body copy → headlines → creative. Drop all variants in one CBO (now called Advantage+ campaign budget) and let Meta allocate.
 
 ### Zombie campaigns
 After a CBO run, Meta gives ~80% of variants no spend. Take the dead variants you have high conviction about and relaunch them in a separate ad set — typically ~20% resurrect as winners the first allocation passed over.
@@ -110,9 +112,9 @@ Creative production and variation live in the **ad-creative** skill (hook timing
 
 **If CPA is too high:** check the landing page first (is the problem post-click?), then targeting, then new creative angles, then bid strategy.
 **If CTR is low:** creative isn't resonating (new hooks), audience mismatch, or fatigue (refresh).
-**If CPM is high:** audience too narrow, high competition, or low relevance score.
+**If CPM is high:** audience too narrow, high competition, or weak ad quality (on Meta check ad relevance diagnostics, which replaced relevance score in 2019).
 
-**Bid strategy progression:** manual or cost caps → gather 50+ conversions → switch to automated with targets from historical data → monitor and adjust.
+**Bid strategy progression:** start on volume bidding (Google Maximize conversions, Meta highest volume) → once there is history, set targets (target CPA/ROAS, cost per result goal) from actual data → monitor and adjust. Google suggests judging Smart Bidding over 30+ conversions (50+ for target ROAS); a Meta ad set usually leaves learning after about 50 results in a week.
 
 ---
 
@@ -125,6 +127,8 @@ Creative production and variation live in the **ad-creative** skill (hook timing
 | Hot | Cart/trial abandoners | 1-7 days | Higher OK |
 | Warm | Pricing/feature page visitors | 7-30 days | 3-5x/week |
 | Cold | Any visit | 30-90 days | 1-2x/week |
+
+Meta offers hard frequency caps only on awareness/reach buys; for conversion campaigns treat these as monitoring targets.
 
 **Exclusions:** existing customers (unless upsell), recent converters (7-14 days), sub-10-second bouncers, irrelevant pages (careers, support).
 
@@ -149,7 +153,7 @@ Ad-to-landing-page congruence is the most underrated lever. Meta is effectively 
 1. Run 20-40 headline variations as ads
 2. Identify the winner by CTR + downstream conversion
 3. Mirror that exact headline on the landing page — H1, sub-headline, lead-in
-4. Expect a 15-20% minimum lift in landing-page conversion
+4. Expect a lift in landing-page conversion (practitioners cite 15-20%; not guaranteed, so test it)
 
 It works because the clicker expects that specific promise; when the page restates it verbatim, scent matches.
 
@@ -160,9 +164,9 @@ It works because the clicker expects that specific promise; when the page restat
 ## Scaling Discipline (net cash > ROAS percentage)
 
 Common failure: a business at 40 ROAS on $5k/month refuses to scale because "ROAS will drop." Wrong frame:
-- ROAS dropping 10 → 5 while spend goes $10k → $100k nets dramatically more profit
+- ROAS dropping 10 → 5 while spend goes $10k → $100k nets far more profit if gross margin is above ~23% (below that it nets less)
 - Optimize **blended ROAS at the business level** (better: net free cash flow), not per-ad-set ROAS
-- Compute your break-even CPA ceiling from LTV, then scale until you approach that ceiling — not until ad-account ROAS drops below an arbitrary preference
+- Compute your break-even CPA ceiling from LTV, then scale until the marginal CPA (extra spend / extra conversions) approaches that ceiling — not until ad-account ROAS drops below an arbitrary preference
 
 **The 3-hour founder review:** block 3 hours/month to personally go through the numbers. Data gives you confidence; confidence gives you speed.
 
@@ -186,7 +190,7 @@ Common failure: a business at 40 ROAS on $5k/month refuses to scale because "ROA
 
 - Launching without conversion tracking; too many campaigns fragmenting budget; not letting algorithms finish learning
 - Only one ad per ad set; not refreshing fatigued creative; ad/landing-page mismatch
-- Big budget jumps (30%+) that reset learning; stopping campaigns mid-learning-phase
+- Big budget jumps (30%+) that can reset learning; stopping campaigns mid-learning-phase
 
 ## Related Skills
 

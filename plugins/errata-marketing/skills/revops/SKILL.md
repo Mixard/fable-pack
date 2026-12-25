@@ -42,7 +42,7 @@ Neither alone suffices: a perfect-fit company that never engages isn't an MQL; a
 ### MQL-to-SQL Handoff SLA
 
 - MQL alert sent to the assigned rep immediately
-- Rep contacts within **4 business hours**
+- Rep contacts within **4 business hours** (score-based MQLs; demo and contact requests get the 5-minute target below)
 - Rep qualifies or rejects within **48 hours**
 - Rejected MQLs go to recycling nurture with a reason code
 
@@ -59,7 +59,7 @@ Neither alone suffices: a perfect-fit company that never engages isn't an MQL; a
 1. Define ICP attributes and weight them
 2. Identify high-intent behaviors from closed-won data
 3. Set point values
-4. Set the MQL threshold (typically 50-80 points on a 100-point scale)
+4. Set the MQL threshold (rule of thumb: start at 50-80 points on a 100-point scale)
 5. Backtest against historical data — does it identify past wins?
 6. Launch and recalibrate quarterly
 
@@ -69,6 +69,8 @@ Neither alone suffices: a perfect-fit company that never engages isn't an MQL; a
 - No negative scoring (lets bad leads through)
 - Set-and-forget (recalibrate quarterly)
 - Scoring all page visits equally (pricing ≠ blog)
+
+HubSpot: legacy score properties stopped updating on August 31, 2025; build scores in the lead scoring tool (Marketing or Sales Hub Professional/Enterprise).
 
 ---
 
@@ -85,12 +87,11 @@ Essentials: route to the most specific match first with a general fallback; alwa
 
 ### Speed-to-Lead
 
-Response time is the single biggest factor in lead conversion:
-- Contact within **5 minutes** = 21x more likely to qualify
-- After **30 minutes**, qualification odds drop ~10x
-- After **24 hours**, the lead is effectively cold
+Response time strongly affects lead qualification:
+- Calling within **5 minutes** rather than 30 = 21x higher odds of qualifying (InsideSales/Oldroyd, 2007; six companies, 15,000+ leads)
+- Trying within **an hour** = nearly 7x as likely to qualify as even an hour later, and 60x+ vs waiting 24 hours or longer (Oldroyd et al., HBR 2011; 1.25M leads, 42 companies)
 
-These figures trace to the InsideSales/Velocify speed-to-lead studies (~2007-2011) and haven't been re-validated since — treat as directional, not a current measurement.
+Both are old observational data measuring qualification, not closed revenue, so treat as directional. InsideSales' own 2021 study (400+ companies) reported 8x higher conversion when the first attempt came within 5 minutes.
 
 Build routing for speed: instant alerts, escalation on missed SLA.
 
@@ -122,7 +123,7 @@ Build routing for speed: instant alerts, escalation on missed SLA.
 | Stage conversion rates | Where deals die |
 | Average time in stage | Where deals stall |
 | Pipeline velocity | (# deals x avg size x win rate) / avg cycle |
-| Coverage ratio | Pipeline vs quota — target 3-4x |
+| Coverage ratio | Pipeline vs quota — 3-4x rule of thumb; need is roughly 1 / win rate |
 | Win rate by source | Which channels produce real revenue |
 
 ---
@@ -144,9 +145,9 @@ Needed when: ACV above ~$25K, non-standard payment terms, multi-year custom pric
 | Deal | Approval |
 |------|----------|
 | Standard pricing | Auto-approved |
-| 10-20% discount | Sales manager |
-| 20-40% discount | VP Sales |
-| 40%+ or custom terms | Deal desk review |
+| 10-20% discount (example tiers) | Sales manager |
+| Over 20% to 40% | VP Sales |
+| Over 40% or custom terms | Deal desk review |
 | Multi-year / enterprise | Finance + Legal |
 
 Track requested exceptions — if everyone asks for the same one, make it standard. Review quarterly.
@@ -155,7 +156,7 @@ Track requested exceptions — if everyone asks for the same one, make it standa
 
 ## Data Hygiene
 
-- **Dedup:** match on email domain + company name + phone; CRM record wins over marketing automation; most-recent-activity wins per field; weekly automated dedup with manual review of edge cases
+- **Dedup:** match contacts on email address and companies on domain (name + phone only flag candidates); CRM wins conflicts with marketing automation, otherwise the most recent value wins per field; weekly automated dedup with manual review of edge cases
 - **Required fields** enforced per lifecycle stage; progressive profiling instead of long forms
 - **Quarterly audit:** merge duplicates, validate stale emails, archive 12-month-inactive contacts, audit stage distribution for bottlenecks
 
@@ -172,6 +173,8 @@ Track requested exceptions — if everyone asks for the same one, make it standa
 | LTV:CAC | LTV / CAC | 3:1 to 5:1 healthy |
 | Speed-to-lead | Form fill → first contact | < 5 minutes |
 | Win rate | Closed-won / opportunities | 20-30% (varies) |
+
+Funnel-stage and win-rate ranges are rules of thumb, not measured benchmarks; stage definitions differ by company, so replace them with your own historical rates. LTV:CAC above 3 is a SaaS heuristic (David Skok).
 
 Three dashboard views: marketing (lead volume, MQL rate, source attribution, cost/MQL), sales (pipeline value, stage conversion, velocity, forecast accuracy), executive (CAC, LTV:CAC, revenue vs target, coverage).
 

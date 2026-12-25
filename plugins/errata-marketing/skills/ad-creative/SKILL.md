@@ -51,9 +51,11 @@ Grounding rules:
 
 | Element | Limit | Quantity |
 |---------|-------|----------|
-| Headline | 30 characters | Up to 15 |
-| Description | 90 characters | Up to 4 |
+| Headline | 30 characters | 3 to 15 |
+| Description | 90 characters | 2 to 4 |
 | Display URL path | 15 characters each | 2 paths |
+
+Double-width characters (Chinese, Japanese, Korean) count as 2 (Google Ads Help, 2026).
 
 RSA rules: headlines must make sense independently and in any combination; pin positions only when necessary (reduces optimization); include at least one keyword-focused, one benefit-focused, and 2-3 CTA headlines.
 
@@ -61,15 +63,17 @@ RSA rules: headlines must make sense independently and in any combination; pin p
 
 | Element | Limit | Notes |
 |---------|-------|-------|
-| Primary text | 125 chars visible (up to 2,200) | Front-load the hook |
-| Headline | 40 chars recommended | Below the image |
-| Description | 30 chars recommended | Below headline |
+| Primary text | 50-150 chars (Facebook Feed), 125 (Instagram Feed) | Front-load the hook |
+| Headline | 27 chars (Facebook Feed), 40 (Instagram Feed) | Below the image |
+| Description | ~30 chars | Not shown in every placement |
+
+These are Meta Ads Guide recommendations (2026), not hard limits; check the guide for other placements.
 
 ### LinkedIn
 
 | Element | Limit |
 |---------|-------|
-| Intro text | 150 chars recommended (600 max) |
+| Intro text | 150 chars recommended (3,000 max) |
 | Headline | 70 chars recommended (200 max) |
 | Description | 100 chars recommended (300 max) |
 
@@ -77,16 +81,16 @@ RSA rules: headlines must make sense independently and in any combination; pin p
 
 | Element | Limit |
 |---------|-------|
-| Ad text | 80 chars recommended (100 max) |
-| Display name | 40 characters |
+| Ad text | 100 max; 4 lines show before "See more" |
+| Display name | 20 characters (10 for Chinese, Japanese, Korean) |
 
 ### Twitter/X
 
 | Element | Limit |
 |---------|-------|
-| Tweet text | 280 characters |
+| Post text | 280 characters (each link uses 23) |
 | Card headline | 70 characters |
-| Card description | 200 characters |
+| Card description | Often not shown; keep to ~50 |
 
 ---
 
@@ -190,14 +194,14 @@ Performance summary (top/bottom performers with metrics, pattern observed) → n
 
 ## Common Mistakes
 
-- Writing RSA headlines that only work together — they get combined randomly
-- Ignoring character limits — platforms truncate without warning
+- Writing RSA headlines that only work together — the platform combines them in any order
+- Ignoring character limits — platforms reject or truncate the copy
 - All variations sounding the same — vary angles, not just words
 - No CTA headlines in RSAs
 - Iterating on gut feeling instead of data
 - **Generating without grounding** — feed winning ads, reviews, and comments first
-- Skipping the comments input — customer-raised objections usually convert best
-- Retiring creative before ~1,000 impressions
+- Skipping the comments input — customer-raised objections often make strong ads
+- Retiring creative before ~1,000 impressions (rule of thumb, a floor only)
 
 ## Related Skills
 

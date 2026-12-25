@@ -44,7 +44,7 @@ Edit through seven sequential passes, each focused on one dimension. After each 
 | Improve your workflow | Cut reporting time in half |
 | Great support | Response within 2 hours |
 
-- Highlight vague words; add numbers, timeframes, examples; content that can't be made specific is probably filler — cut it (recheck: Prove It onward)
+- Highlight vague words; add numbers, timeframes, examples — only real ones the author can substantiate, otherwise leave a placeholder (the table's figures are illustrations; the same applies to guarantees and risk reducers in Sweep 7); content that can't be made specific is probably filler — cut it (recheck: Prove It onward)
 
 ### Sweep 6: Heightened Emotion — does the copy make the reader feel something?
 - Dimensions: pain of the current state, frustration with alternatives, fear of missing out, desire for transformation, relief

@@ -20,17 +20,17 @@ Reference numbers below are single-venue crypto measurements (Binance perps/spot
 
 ### 1. Causality / look-ahead
 
-- Resample labeling: `resample(..., label='left')` on a funding series stamps the *future* window onto the bar's open timestamp — this single default fabricated +53%/yr (measured). The same trap applies to any resampled or rolled feature. Grep every `resample`, `rolling`, `shift`, `merge_asof` and verify label direction by hand on one bar.
-- Signal timestamp must be strictly earlier than execution timestamp, enforced by an assert in the pipeline; absence of the assert is a FAIL on this sub-item. A comment is not an assert.
+- Resample labeling: `resample(..., label='left')` on a funding series stamps the *future* window onto the bar's open timestamp — this single default fabricated +53%/yr (measured). It is pandas' default for sub-daily and daily rules; `W`/`ME`/`QE`/`YE` label the right edge, but as a 00:00 date whose bin still holds that whole day. The same trap applies to any resampled or rolled feature. Grep every `resample`, `rolling`, `shift`, `merge_asof` and verify label direction by hand on one bar.
+- Signal timestamp must be strictly earlier than execution timestamp, enforced by an assert in the pipeline; absence of the assert is a FAIL on this sub-item. A comment is not an assert. `merge_asof` matches equal timestamps unless `allow_exact_matches=False`.
 - Check for same-bar entries (signal on close, fill at that same close) and features built from the full series (global z-scores, full-period quantiles).
 - Point-in-time universe: membership and liquidity filters must be computable as-of each date. A universe of currently-listed symbols, or a filter like "≥$20M volume" computed over the full period, is hindsight; delisted and force-settled instruments must be included.
-- Data sanity: gaps in klines, bad ticks, and timestamp-convention mismatches when joining kline open-times with funding settlement times.
+- Data sanity: gaps in klines, bad ticks, and timestamp-convention mismatches when joining kline open-times with funding settlement times (Binance public spot data is in microseconds from 2025-01-01).
 
 ### 2. Cost floor vs predictability ceiling
 
 - Compute break-even hit-rate from the full round trip: fees + spread + slippage + funding drag. The slippage input must be justified against measured book depth at the stated order size — an asserted 0.1 bps is not evidence.
-- Measured reference: the fees-only floor on liquid Binance perps is 10–16 bps round-trip (the full floor with spread and impact is strictly higher), vs directional predictability of 0.1–5 bps at 1–3 minute horizons across all measured order-flow channels (OFI, block trades, runs, VPIN) — break-even hit-rate at 1m exceeds 100%. A sub-5-minute directional claim must explain why it beats every measured channel, not just show a PF.
-- Verify the fee tier is actually available to the account. A strategy alive only on a zero-fee pair dies at the real fee (measured: PF 5.72 collapsing to +3 bps at an actual 10 bps maker fee).
+- Measured reference: the fees-only floor on liquid Binance perps is 10–16 bps round-trip with taker orders (the full floor with spread and impact is strictly higher), vs directional predictability of 0.1–5 bps at 1–3 minute horizons across all measured order-flow channels (OFI, block trades, runs, VPIN) — break-even hit-rate at 1m exceeds 100%. A sub-5-minute directional claim must explain why it beats every measured channel, not just show a PF.
+- Verify the fee tier is actually available to the account. USDⓈ-M regular-user list rates are 2 bps maker / 5 bps taker per side, 10% off if paid in BNB (Binance, 2026), so a maker-only round trip costs about 4 bps, below that taker floor; spot is higher. A strategy alive only on a zero-fee pair dies at the real fee (measured: PF 5.72 collapsing to +3 bps at an actual 10 bps maker fee).
 
 ### 3. Maker fill realism
 
@@ -40,14 +40,14 @@ Reference numbers below are single-venue crypto measurements (Binance perps/spot
 
 ### 4. Compounding / rebalance trap
 
-- A cost-free daily equal-weight rebalance simulation overstates returns by up to ~σ²/2 per period — +40–100 bps/day of fiction at crypto volatility. The rebalancing premium is real gross of costs, but at retail size and real fees the simulated version is dominated by the artifact.
+- A cost-free daily equal-weight rebalance simulation overstates returns by up to ~σ²/2 per period — +40–100 bps/day of fiction at 9–14% daily volatility, about 12 bps at 5%. The rebalancing premium is real gross of costs, but at retail size and real fees the simulated version is dominated by the artifact.
 - Primary evidence must be a no-rebalance slot simulation (fixed capital per slot, no cross-slot compounding) with randomized tie-breaks when signals exceed slots; an EW compounded equity curve is admissible only as a secondary illustration.
 
 ### 5. Carry and leg mechanics (funding/carry strategies)
 
-- Funding is paid only if the position is open at discrete settlement timestamps (8h; 4h/1h on some symbols), with rate caps. A backtest that accrues funding continuously must be re-checked against settlement mechanics: cash flows land only for positions actually open at settlement.
-- Margin path: simulate PnL on mark price, not last price; report worst adverse excursion vs the liquidation threshold at stated leverage. A short perp leg on a pumping listing can be liquidated or auto-deleveraged long before funding is collected.
-- Any short leg outside perps requires borrow availability and borrow cost evidence, not an assumption.
+- Funding is paid only if the position is open at discrete settlement timestamps (8h; 4h/1h on some symbols), with rate caps. Binance moves a USDⓈ-M perp to 1h after a settlement at the cap or floor (since 2025-05, some contracts exempt), so take timestamps from funding history, not a fixed schedule. A backtest that accrues funding continuously must be re-checked against settlement mechanics: cash flows land only for positions actually open at settlement.
+- Margin path: simulate PnL on mark price, not last price; report worst adverse excursion vs the liquidation threshold at stated leverage. A short perp leg on a pumping listing can be liquidated long before funding is collected; a profitable leg can be auto-deleveraged (ADL closes winning positions), leaving the hedge naked.
+- A short spot leg requires borrow availability and borrow cost evidence, not an assumption.
 - Non-carry, single-leg strategies: N-A per sub-item with justification.
 
 ### 6. Multiplicity and statistics

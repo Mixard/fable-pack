@@ -22,7 +22,7 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 
 | Use Case | Channel | Why |
 |----------|---------|-----|
-| Abandoned cart recovery | **SMS first** | 98% open rate within 3 min vs ~20% for email in 24h |
+| Abandoned cart recovery | **SMS first** | Reaches the phone while intent is fresh; email can sit unread |
 | Order/shipping updates | SMS | Wanted now, on the phone |
 | Flash sale / limited drop | SMS | Urgency channel, immediate read |
 | Auth codes / 2FA | SMS (or app) | Latency-sensitive |
@@ -37,26 +37,26 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 
 ## Compliance — Read First
 
-A single TCPA class-action settlement has historically run $5M-$40M (settlement range, unsourced — figures vary case by case).
+TCPA statutory damages are $500 per violating call or text, up to $1,500 if willful (47 U.S.C. 227(b)(3)), which adds up fast in a class action.
 
 ### US — TCPA
 
-1. **Express written consent** for marketing SMS — implied consent doesn't count
+1. **Express written consent** for marketing SMS — implied consent doesn't count. The 5th Circuit (Bradford, 2026) held the statute needs no writing (binding in TX, LA, MS only) — keep collecting it
 2. **Opt-in disclosure** must include: program name, frequency expectation ("up to 4 msgs/month"), STOP/HELP instructions, "Msg & data rates may apply," terms link
-3. **Honor STOP within seconds**, every variant (STOP, END, CANCEL, UNSUBSCRIBE, QUIT), no exceptions
+3. **Honor STOP immediately** (FCC outer limit is 10 business days) — STOP, QUIT, END, REVOKE, OPT OUT, CANCEL, UNSUBSCRIBE and plain-language requests
 4. **Honor HELP** with brand name + STOP info + support contact
-5. **Quiet hours**: no marketing before 8am / after 9pm recipient-local; some state laws (FL, OK, WA) are stricter — default to 9am-8pm recipient-local
+5. **Quiet hours**: no marketing before 8am / after 9pm recipient-local; some state laws (FL, OK, WA) are stricter — default to 9am-8pm recipient-local, and Texas bars Sundays before noon
 6. **Keep written consent records** with timestamp, source, and exact disclosure text shown
 
-### US — A2P 10DLC Registration (required since 2022)
+### US — A2P 10DLC Registration (unregistered traffic blocked since 2023)
 
-Long codes must be registered through The Campaign Registry via your SMS platform. Without it: throttled or zero throughput, carrier filtering — you'll see "delivered" status but recipients won't get messages. Registration covers brand verification, campaign use case, sample messages, opt-in/opt-out language. **Sample messages must match what you actually send** — mismatches get flagged and blocked. Re-verify current TCR registration requirements and fees before executing — rules and pricing evolve year to year.
+Long codes must be registered through The Campaign Registry via your SMS platform. Without it, messages are blocked (Twilio error 30034). Toll-free numbers need their own verification before they can send. Registration covers brand verification, campaign use case, sample messages, opt-in/opt-out language. **Sample messages must match what you actually send** — mismatches get flagged and blocked. Re-verify current TCR registration requirements and fees before executing — rules and pricing evolve year to year.
 
 ### EU/UK — GDPR + ePrivacy
-Explicit opt-in (no pre-checked boxes); withdrawing consent must be as easy as giving it; DSARs apply to SMS records.
+Prior opt-in (no pre-checked boxes), except the narrow "soft opt-in" for your own customers and similar products, with an opt-out offered at collection and in every message; withdrawing consent must be as easy as giving it; DSARs apply to SMS records. UK PECR fines now reach £17.5M or 4% of turnover (2026).
 
 ### Canada — CASL
-Express consent + sender ID + unsubscribe in every message; implied consent only for existing business relationships within 24 months; penalties up to CAD $10M per violation.
+Express or implied consent + sender ID + unsubscribe in every message; implied consent covers cases such as an existing business relationship (2 years after a purchase, 6 months after an inquiry); penalties per violation up to CAD $1M (individuals) or $10M (businesses).
 
 ---
 
@@ -64,9 +64,11 @@ Express consent + sender ID + unsubscribe in every message; implied consent only
 
 | Type | Throughput | Cost | Use Case |
 |------|-----------|------|----------|
-| Short code (5-6 digit) | 100+ msg/sec | $500-$1,000/mo + setup | High-volume marketing; highest carrier trust |
-| Toll-free (1-8XX) | ~3 msg/sec | $10-$30/mo | Mid-volume, B2C support |
-| 10DLC (long code) | 1-250 msg/sec | $2-$10/mo | SMB, conversational, transactional |
+| Short code (5-6 digit) | 100+ msg/sec | ~$1,000/mo random, $1,500 vanity, + setup | High-volume marketing; highest carrier trust |
+| Toll-free (1-8XX) | ~3 msg/sec default, more on request | ~$2/mo | Mid-volume, B2C support |
+| 10DLC (long code) | up to 225 msg/sec by Trust Score | ~$1/mo + campaign fees | SMB, conversational, transactional |
+
+Throughput and prices are Twilio's (2026).
 
 **Rule of thumb:** list <10K = 10DLC; 10K-100K = toll-free; 100K+ = short code.
 
@@ -74,10 +76,10 @@ Express consent + sender ID + unsubscribe in every message; implied consent only
 
 ## Core Principles
 
-1. **Every send has real cost.** $0.0075-$0.04 per send + carrier fees; a 100K send costs $750-$4,000. This forces segmentation — you can't "blast."
+1. **Every send has real cost.** About $0.008-$0.04 per segment + carrier fees; a 100K one-segment send costs $800-$4,000 before fees. This forces segmentation — you can't "blast."
 2. **Opt-in quality over volume.** Email-to-SMS opt-in typically runs 5-25%. A quality 10K list beats a junk 100K list.
 3. **Each message must justify itself.** "Would I be glad I got this text?"
-4. **Know your encoding.** 160 GSM-7 chars = 1 segment. 161-306 chars = 2 segments (billed double). **Emojis, curly quotes, or accented characters force UCS-2 encoding: 70 chars per segment** — one emoji can double your cost. MMS (image + up to 1,600 chars) costs 3-5x SMS.
+4. **Know your encoding.** 160 GSM-7 chars = 1 segment. 161-306 chars = 2 segments (billed double). **Emojis, curly quotes, or characters outside GSM-7 (such as á, í, ó, ú, ê; é and ñ are inside it) force UCS-2 encoding: 70 chars per segment, 67 when concatenated** — one emoji can double your cost. MMS (image + up to 1,600 chars) costs about 3x SMS.
 5. **One CTA, one short link**, UTM-tagged.
 6. **Sender identity in every message** ("From [Brand]:") — recipients can't see a from-address.
 
@@ -86,14 +88,14 @@ Express consent + sender ID + unsubscribe in every message; implied consent only
 ## Sequence Playbooks
 
 ### Welcome / opt-in confirmation (immediate)
-> From Acme: Thanks for joining! Here's 10% off: ACME10. Use at checkout: acme.co/sale. Reply STOP to opt out.
+> Acme deals: 10% off with ACME10 at acme.co/sale. Up to 4 msgs/mo. Msg&data rates may apply. Reply HELP for help, STOP to opt out. Terms: acme.co/t
 
 Optional send 2 at 24h: reminder + best-sellers.
 
 ### Abandoned cart (highest-ROI ecom flow)
-- Send 1 (30 min after abandon): "Forget something? Your cart's still here: [link]"
-- Send 2 (4 hours): soft urgency + social proof
-- Send 3 (24 hours, optional): discount — **only here, not earlier**
+- US: **one SMS per cart, within 48 hours** (carrier rule; Klaviyo also requires double opt-in for it)
+- Send 1 (30 min after abandon): "Acme: Forget something? Your cart's still here: [link]"
+- Later nudges and any discount go by email (or SMS only where local rules allow)
 
 Discounting the first message trains customers to abandon deliberately.
 
@@ -113,15 +115,15 @@ Discounting the first message trains customers to abandon deliberately.
 1-2 sends max per campaign; stagger against email sends to avoid same-day double-tap.
 
 ### Transactional
-Order/shipping/auth/account alerts — generally OK without separate marketing consent when tied to a user-initiated transaction; still requires A2P registration in the US.
+Order/shipping/auth/account alerts — no marketing consent needed, but the person must have given the number for that purpose; no promo content; still requires A2P registration in the US.
 
 ---
 
 ## Copy Guidelines
 
-Structure: sender ID → hook (first 5 words decide) → specific value → one CTA + short link → "Reply STOP to opt out" (required on opt-in confirmation and at least quarterly; carrier-recommended on every promo message).
+Structure: sender ID → hook (first 5 words decide) → specific value → one CTA + short link → "Reply STOP to opt out" (required on the opt-in confirmation; repeat regularly — Klaviyo says at least monthly).
 
-Voice: like texting a friend — no subject lines, no marketing-speak, max one emoji (mind the encoding cost), no ALL CAPS except codes ("Use ACME10"). First-name personalization boosts CTR ~20%; fake intimacy ("Hey friend!") backfires.
+Voice: like texting a friend — no subject lines, no marketing-speak, max one emoji (mind the encoding cost), no ALL CAPS except codes ("Use ACME10"). Use first names sparingly; fake intimacy ("Hey friend!") backfires.
 
 ---
 
@@ -143,14 +145,16 @@ Voice: like texting a friend — no subject lines, no marketing-speak, max one e
 | Metric | Healthy range (ecom DTC) |
 |--------|--------------------------|
 | Opt-in rate | 5-25% of email subscribers |
-| CTR | 8-15% (vs ~3% email) |
-| Conversion per promotional send | 1-5% |
-| Revenue per send | $0.20-$2.00 |
+| CTR | campaigns ~5.6%, flows ~9.65% (top 10%: 10.4% / 16.6%) |
+| Order rate | campaigns ~0.27%, flows ~1.9% |
+| Revenue per recipient | campaigns ~$0.30; flows ~8x that |
 | Opt-out rate per send | <2% overall, <0.5% promotional |
-| Cost per send | $0.0075-$0.04 |
+| Cost per segment | $0.008-$0.04 |
 | List growth | 5-15%/mo early, 1-3% steady-state |
 
-UTM every link (`utm_source=sms`). SMS opt-ins typically show 1.5-3x the LTV of email-only subscribers. A/B test: send time, length (SMS vs MMS), discount amount and trigger timing, personalization tokens, CTA copy.
+CTR, order rate and revenue: Klaviyo 2026 benchmarks (183,000+ customers); the rest are rules of thumb.
+
+UTM every link (`utm_source=sms`). A/B test: send time, length (SMS vs MMS), discount amount and trigger timing, personalization tokens, CTA copy.
 
 ---
 
@@ -158,11 +162,11 @@ UTM every link (`utm_source=sms`). SMS opt-ins typically show 1.5-3x the LTV of 
 
 When asked for an SMS plan, return: 1) compliance check first (A2P registration, opt-in mechanism — flag blockers), 2) flows ranked by ROI for the business model, 3) sequence designs with trigger, delay, copy with character counts, CTA, segmentation, 4) platform recommendation, 5) measurement plan with benchmarks, 6) required disclosures + STOP/HELP templates.
 
-Be specific: not "send at the right time" — "send 30 min after abandon, 4 hours later if no purchase, 24 hours later with discount."
+Be specific: not "send at the right time" — "send one text 30 min after abandon, then email at 4 and 24 hours if no purchase."
 
 ## Common Mistakes
 
-1. Skipping A2P 10DLC registration — messages silently filtered
+1. Skipping A2P 10DLC registration — messages blocked
 2. Treating SMS like email (daily blasts) — opt-outs spike, list dies
 3. Discount on the first abandoned-cart message
 4. No brand name in the message body

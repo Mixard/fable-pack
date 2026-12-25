@@ -26,7 +26,7 @@ Failover order matters more than failover speed. A rushed failover on a false-po
 2. Fence the old primary (revoke write access, STONITH, or equivalent) before promoting anything, to prevent split-brain writes.
 3. Promote the replica with the least replication lag, verified by LSN/GTID position, not just "the first one that responds."
 4. Redirect traffic (DNS, connection string, proxy config) only after promotion is confirmed complete.
-5. Bring the old primary back only as a replica of the new primary, never re-admit it as a peer without a full resync.
+5. Bring the old primary back only as a replica of the new primary, never re-admit it without resyncing first (`pg_rewind` where its prerequisites are met, otherwise a fresh base backup).
 6. Re-verify replication direction and lag on the new topology before declaring the incident resolved.
 
 Test this runbook end-to-end on a non-production topology at a regular cadence; a failover procedure that has only ever been read is a plan, not a capability.
@@ -34,14 +34,14 @@ Test this runbook end-to-end on a non-production topology at a regular cadence; 
 ## Replication Health
 
 ```sql
--- Postgres: streaming replication lag by replica
+-- Postgres: streaming replication lag by replica (run on the primary)
 SELECT client_addr, state,
-       pg_wal_lsn_diff(sent_lsn, replay_lsn) AS lag_bytes,
+       pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) AS lag_bytes,
        replay_lag
 FROM pg_stat_replication;
 ```
 
-Growing lag with no corresponding write spike usually means the replica is I/O- or CPU-starved, not that the primary is generating more WAL. A stale, disconnected replication slot on the primary is a common self-inflicted outage: the primary retains WAL for a replica that no longer exists until disk fills.
+Growing lag with no corresponding write spike usually means the network or the replica (I/O, CPU, replay blocked by standby queries) cannot keep up, not that the primary is generating more WAL. A stale, disconnected replication slot on the primary is a common self-inflicted outage: the primary retains WAL for a replica that no longer exists until disk fills. Cap it with `max_slot_wal_keep_size` (unlimited by default); PostgreSQL 18+ also has `idle_replication_slot_timeout`.
 
 ## Maintenance: Vacuum & Transaction ID Wraparound
 
@@ -52,7 +52,7 @@ FROM pg_database
 ORDER BY xid_age DESC;
 ```
 
-`autovacuum_freeze_max_age` defaults to 200 million transactions, forcing an aggressive autovacuum well before that. If `xid_age` is climbing past that default and autovacuum keeps losing to a long-running transaction holding back the xmin horizon, run a manual `VACUUM FREEZE` before the database approaches the hard wraparound point (~2.1 billion transactions), where Postgres refuses new writes to protect data integrity. Treat a long-running idle-in-transaction session as an operational incident, not background noise — it holds back the xmin horizon and blocks vacuum cleanup across the entire database, including tables it never touched.
+`autovacuum_freeze_max_age` defaults to 200 million transactions; once a table's XID age passes it, an anti-wraparound autovacuum is forced even if autovacuum is disabled. If `xid_age` keeps climbing past that, first remove what holds back the xmin horizon (old prepared transactions, long-running transactions, stale replication slots), then run a plain database-wide `VACUUM` — not `VACUUM FULL`, and not `VACUUM FREEZE`, which does more work than recovery needs. Postgres stops assigning new XIDs when fewer than 3 million remain before wraparound (~2.1 billion). Treat a long-running idle-in-transaction session as an operational incident, not background noise — if it holds an XID or a snapshot, it blocks vacuum cleanup across the database, including tables it never touched.
 
 ## Security & Access Control
 
