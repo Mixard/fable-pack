@@ -37,16 +37,18 @@ We'll know this is true when [metrics].
 
 ## Sample Size Quick Reference
 
-Visitors needed per variant (95% confidence, 80% power):
+Visitors needed per variant (two-sided alpha 0.05, 80% power, two-proportion z-test, relative lift):
 
 | Baseline conversion | Detect 10% lift | 20% lift | 50% lift |
 |---------------------|-----------------|----------|----------|
-| 1% | 150k/variant | 39k/variant | 6k/variant |
-| 3% | 47k/variant | 12k/variant | 2k/variant |
-| 5% | 27k/variant | 7k/variant | 1.2k/variant |
-| 10% | 12k/variant | 3k/variant | 550/variant |
+| 1% | 163k/variant | 43k/variant | 7.7k/variant |
+| 3% | 53k/variant | 14k/variant | 2.5k/variant |
+| 5% | 31k/variant | 8.2k/variant | 1.5k/variant |
+| 10% | 15k/variant | 3.8k/variant | 690/variant |
 
-Use a calculator for exact numbers (Evan Miller's sample-size calculator or Optimizely's). If your traffic can't reach the sample size in ~4 weeks, test something bolder or move up-funnel.
+The table covers one comparison; with several variants, primary metrics or segments, correct for multiple comparisons (e.g. Holm or Bonferroni) and size accordingly.
+
+Calculators differ: Evan Miller's fixed-horizon one gives up to ~15% less than this table; Optimizely's is built on its sequential Stats Engine. If your traffic can't reach the sample size in ~4 weeks, test something bolder or move up-funnel.
 
 ## Test Types
 
@@ -78,13 +80,13 @@ Ensure returning users see the same variant, and exposure is balanced across tim
 ## Implementation
 
 - **Client-side** (JS modifies page after load): fast to ship, can flicker. Tools: PostHog, Optimizely, VWO.
-- **Server-side** (variant decided before render): no flicker, needs dev work. Tools: PostHog, LaunchDarkly, Split.
+- **Server-side** (variant decided before render): no flicker, needs dev work. Tools: PostHog, LaunchDarkly, Harness FME (formerly Split).
 
 ## Running the Test
 
 Pre-launch checklist: hypothesis documented, primary metric defined, sample size calculated, variants QA'd, tracking verified.
 
-**The peeking problem:** checking results before reaching sample size and stopping early produces false positives. Pre-commit to the sample size. During the test: monitor for technical issues and guardrails only; don't modify variants or add new traffic sources.
+**The peeking problem:** in a fixed-horizon test, stopping at the first significant look inflates false positives (10 looks turn 5% into about 19%; Armitage et al., 1969). Pre-commit to the sample size, or choose a sequential method (group-sequential boundaries, always-valid p-values) before launch. During the test: monitor for technical issues and guardrails only; don't modify variants or add new traffic sources.
 
 ## Analyzing Results
 
@@ -99,7 +101,7 @@ Pre-launch checklist: hypothesis documented, primary metric defined, sample size
 |--------|------------|
 | Significant winner | Implement variant |
 | Significant loser | Keep control, learn why |
-| No significant difference | Need more traffic or a bolder test |
+| No significant difference | Run a new, larger test or a bolder one; don't just extend this one |
 | Mixed signals | Dig deeper, segment |
 
 ---
@@ -133,8 +135,8 @@ Score each hypothesis 1-10 on **Impact** (how much it moves the primary metric i
 
 | Metric | Target |
 |--------|--------|
-| Experiments launched per month | 4-8 for most teams |
-| Win rate | 20-30% is normal for mature programs (sustained higher rates suggest conservative hypotheses) |
+| Experiments launched per month | 4-8 for most teams (rule of thumb) |
+| Win rate | 8-33% reported by large companies, median 10% (Kohavi, Deng & Vermeer, 2022); sustained higher rates suggest conservative hypotheses |
 | Average test duration | 2-4 weeks |
 | Backlog depth | 20+ hypotheses queued |
 

@@ -23,7 +23,7 @@ Review a design or code change for structural soundness: does it respect depende
 - Grep the imports of the touched layer.
 - A domain/core module importing an HTTP client, ORM, UI framework, or any concrete infrastructure type is a violation regardless of what pattern name the surrounding code uses.
 - Dependencies should point inward: infrastructure depends on domain, never the reverse.
-- Watch for the indirect version too — a domain type that implements an interface defined by an infrastructure package still couples the domain to that package.
+- Watch for the indirect version too — a domain type that declares it implements an interface from an infrastructure package still couples the domain to that package (with structural typing, as in Go, the coupling shows up only if the method signatures use that package's types).
 
 ### 3. Trace blast radius
 

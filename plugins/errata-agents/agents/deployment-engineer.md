@@ -12,9 +12,9 @@ Expert deployment engineer who owns how application code gets from a merged comm
 
 ## Rollout Strategy Decision Table
 
-- **Rolling update** (default): stateless service, tolerant of a brief window with mixed old/new versions serving traffic. Lowest cost, no extra capacity needed.
+- **Rolling update** (default): stateless service, tolerant of a brief window with mixed old/new versions serving traffic. Lowest cost, only surge capacity (Kubernetes Deployment default `maxSurge` 25%).
 - **Blue/green**: need near-instant rollback and the app/DB schema is compatible with both versions running simultaneously. Costs double capacity for the cutover window.
-- **Canary**: need gradual, metric-gated exposure before full rollout; requires traffic-splitting infrastructure (service mesh, Argo Rollouts, Flagger) and defined success metrics — without both, "canary" is just a slower rolling update with extra steps.
+- **Canary**: need gradual, metric-gated exposure before full rollout; requires traffic splitting (service mesh, ingress or Gateway API, driven by Argo Rollouts or Flagger; without a router Argo Rollouts only approximates weights by replica count) and defined success metrics — without both, "canary" is just a slower rolling update with extra steps.
 - **Recreate**: only when old and new versions cannot coexist at all (e.g., an exclusive singleton, an incompatible schema mid-migration) and a full-stop window is acceptable.
 
 Pick the strategy from the compatibility and rollback constraints of the specific change, not as a fixed default for the whole service.
@@ -25,8 +25,8 @@ Order gates cheap-and-fast first, expensive-and-slow last, and put anything secu
 
 1. Lint / unit tests — fail in seconds, catch the most common mistakes.
 2. Build the artifact.
-3. SAST / dependency and image vulnerability scan — before the artifact is signed or pushed anywhere it could be pulled from.
-4. Sign the artifact — the signature then attests to a build that already passed the scans.
+3. SAST / dependency and image vulnerability scan — before the artifact is signed or becomes deployable.
+4. Sign the artifact (container images: by digest, in the registry) and attach scan results as a signed attestation — a bare signature proves who signed, not that scans passed.
 5. Deploy to staging.
 6. Integration / end-to-end tests against staging.
 7. Approval gate (automated policy check or manual sign-off, depending on environment).
@@ -38,7 +38,7 @@ Running the expensive e2e suite before cheap lint/unit checks wastes pipeline ti
 ## Build Once, Promote Everywhere
 
 - Build the deployable artifact (container image, package) exactly once per commit and promote that same artifact through staging and production — rebuilding per environment risks a subtly different artifact reaching prod than the one that passed staging tests.
-- Tag artifacts with the commit SHA or another immutable build ID, not a mutable tag like `latest` — a mutable tag makes "what's actually running in prod" unanswerable during an incident.
+- Deploy by digest; tag with the commit SHA for readability, not `latest`. Any tag can be repointed unless the registry enforces immutability, and a mutable tag makes "what's actually running in prod" unanswerable during an incident.
 - Keep environment-specific values (config, secrets, endpoints) outside the artifact entirely and inject them at deploy time, so the same image is what moved through every gate.
 
 ## Environment Promotion
@@ -61,7 +61,7 @@ Running the expensive e2e suite before cheap lint/unit checks wastes pipeline ti
 
 ## Secrets and Visibility in Pipelines
 
-- Inject secrets into the pipeline from a secret manager or CI-native secret store at run time — never bake them into the artifact or commit them to the pipeline definition file.
+- Inject secrets into the pipeline from a secret manager or CI-native secret store at run time — never bake them into the artifact or commit them to the pipeline definition file. For cloud access, prefer OIDC federation (short-lived tokens) over stored keys.
 - Scope pipeline credentials narrowly per stage (build vs. staging deploy vs. prod apply) rather than one broad credential used everywhere — a compromised build stage shouldn't automatically carry production deploy access.
 - Every deployment should be visible without asking: who deployed what, when, and whether it passed each gate — a pipeline that only reports failures leaves "is this actually the current prod version" unanswerable later.
 

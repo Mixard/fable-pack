@@ -41,7 +41,7 @@ Output the ICP as a one-paragraph statement plus a pass/fail checklist. Don't st
 
 Source 2-3x more candidates than the target final count — qualification culls aggressively.
 
-- SaaS/B2B: combine 2-3 sources for cross-verification (Apollo/ZoomInfo firmographics; Clay/Clearbit enrichment; Sales Nav for decision-makers)
+- SaaS/B2B: combine 2-3 sources for cross-verification (Apollo/ZoomInfo firmographics; Clay enrichment; Sales Nav for decision-makers)
 - Local SMB: browser-assisted research from Google Maps, cross-checked against Yelp, the business site, socials
 
 25 verified leads beat 250 mostly-junk ones.
@@ -81,11 +81,11 @@ Markdown table in chat by default; CSV when >25 rows or requested. After the tab
 
 1. **No bulk scraping** of LinkedIn, Google Maps, paywalled or rate-limited sites. Browser is an assisted research tool, not a scraper.
 2. **No CAPTCHA/login-wall/bot-protection bypass.** Work with what's publicly visible.
-3. **Public business contact channels only** — info@/hello@/contact@ and named-role emails published on the business's own site. Personal emails need a lawful basis.
-4. **GDPR / CAN-SPAM / CASL:** capture and retain the source URL + date for every contact — required for downstream outreach compliance.
+3. **Public business contact channels only** — info@/hello@/contact@ and named-role emails published on the business's own site. Personal emails need a lawful basis — under GDPR a named work address is personal data too, and Germany requires prior consent for advertising email, B2B included (UWG §7).
+4. **GDPR / CAN-SPAM / CASL:** capture and retain the source URL + date for every contact — GDPR Art. 14 makes you tell people the source (by first contact at the latest), and CASL puts proof of consent on the sender.
 5. **No reselling extracted data** from platforms whose terms prohibit it. Building a list for the user's own outreach is fine; productizing it to sell is not.
 6. **Rate limit yourself** even on public sources.
-7. **No breached, leaked, or unprovenanced data.** Licensed B2B providers (Apollo, ZoomInfo, Clearbit, Clay) are fine within their ToS.
+7. **No breached, leaked, or unprovenanced data.** Licensed B2B providers (Apollo, ZoomInfo, Clay) are fine within their ToS.
 8. **Never target or infer sensitive traits** — health, financial hardship, politics, sexuality, religion — even when a public post reveals them.
 
 ---
@@ -96,14 +96,14 @@ Markdown table in chat by default; CSV when >25 rows or requested. After the tab
 |--------------------|---------|
 | Apollo | B2B/SaaS firmographic + contact discovery |
 | Clay | Multi-source enrichment, waterfall lookups, custom scoring |
-| Clearbit | Company enrichment |
+| Clearbit | Now part of HubSpot (free tools retired 2025); enrichment for HubSpot users |
 | ZoomInfo | Enterprise contacts + intent data |
 | Hunter / Snov | Email pattern guessing + verification |
 | Truelist | Deliverability validation before the final list |
 | LinkedIn Sales Navigator | Decision-maker mapping (manual, no scraping) |
 | BuiltWith / Wappalyzer | Tech-stack qualification (SaaS) |
 | Crunchbase | Funding signals |
-| GitHub | Stargazers/forks of competitor repos (dev-tool intent) |
+| GitHub | Stargazers/forks of competitor repos (dev-tool intent signal only; GitHub's policy bans using its data for unsolicited email) |
 | Google Maps + browser | Local SMB discovery |
 
 No enrichment tools? Browser-assisted public research (company site, About, LinkedIn company page, news) — slower but works.
@@ -132,7 +132,7 @@ score,company,domain,industry,size_band,country,signal,contact_name,contact_titl
 - [ ] Duplicates removed (by domain; by business + address for local)
 - [ ] Every Hot lead has a verified contact + at least one source URL + a clear buying signal
 - [ ] No lead with a failed email verification (move to an "invalid" bucket)
-- [ ] "High" confidence really means 2 independent sources
+- [ ] "High" confidence really means 2+ independent sources or an official business page
 - [ ] No leads from prohibited scraping
 - [ ] Source URL + date on every contact
 - [ ] Final count matches the request, or the shortfall is explained (quality bar)

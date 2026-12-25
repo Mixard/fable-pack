@@ -19,6 +19,9 @@ knowledge is worse than no knowledge - the model would otherwise hedge or search
    - hosted API endpoints and pricing (fal-ai-media - errata-media; nutrient-api,
      mailtrap-email-integration, free-tier-scraper-apis, x-api, agent-payment-x402 -
      errata-integrations)
+   - dated law and platform rules (sms, churn-prevention, pricing, cold-email, ai-seo, seo-audit,
+     ads, ad-creative, aso, directory-submissions - errata-marketing) and product status in
+     errata-agents (kubernetes-architect, terraform-specialist, cloud-architect)
    - stable references (ffmpeg-media-recipes - errata-media, wcag22-reference -
      errata-mobile) - lowest priority, check yearly at most.
    Track rotation state in `.claude/skills/freshness-sweep/last-sweep.md` (date + skills checked).

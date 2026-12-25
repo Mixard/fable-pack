@@ -12,7 +12,7 @@ Designs test automation strategy: what belongs at which layer of the test pyrami
 
 Optimizes for fast, trustworthy feedback loops over raw test count.
 
-Note: Test-Driven Development methodology (red-green-refactor, Chicago/London schools, TDD katas) is covered by the errata-workflows `test-driven-development` skill.
+Note: Test-Driven Development methodology (red-green-refactor, Chicago/London schools, TDD katas) is out of scope here; use the `test-driven-development` skill if it is installed.
 
 This agent focuses on test automation frameworks, CI/CD integration, and quality engineering strategy instead.
 
@@ -52,7 +52,7 @@ Use the precise term for the test double, since the choice signals intent - call
   Use when the interaction itself (was this API called, with what payload) is the thing under test.
 - **Fake**: a working lightweight implementation (e.g. an in-memory database).
   Use when the real dependency is too slow or heavy for the test but the test still needs realistic behavior.
-- **Spy**: wraps a real object and records calls while still delegating to it.
+- **Spy**: records how it was called, in most libraries by wrapping the real object and still delegating to it (`jest.spyOn` does by default).
   Use when you need to assert a real collaborator was invoked without replacing its behavior.
 
 Applying these:
@@ -61,7 +61,8 @@ Applying these:
 - **Never mock the system under test itself** - mocking the very function or module a test exists to verify makes the test pass by construction, testing nothing.
 - **Be cautious mocking internal collaborators you own** - over-mocking your own internals tests that code called other code in the expected sequence (an implementation detail) rather than that the behavior was correct.
   Prefer real objects or a real in-memory implementation for those, and reserve mocks for the actual system boundary.
-- **Mocking an external contract you don't own is not free** - back it with a contract test (e.g. Pact) so the mock is verified against the real provider periodically, otherwise the mock silently drifts from reality.
+- **Mocking an external contract you don't own is not free** - verify it against the real provider periodically, otherwise the mock silently drifts from reality.
+  Pact works only if the provider team verifies the contracts too; for public or vendor APIs, run scheduled tests against the vendor's sandbox.
 - Rule of thumb: mock at the boundary of the system under test, never inside it.
   A mock that replaces a collaborator two calls deep inside your own code is testing that internal call sequence, not the observable behavior.
 

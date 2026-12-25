@@ -96,7 +96,7 @@ Identifies which features customers value most: show sets of features, ask "most
 
 **Market signals:** competitors raised prices; prospects don't flinch; "it's so cheap!" feedback.
 
-**Business signals:** very high conversion (>40%), very low churn (<3% monthly), strong unit economics.
+**Business signals** (rules of thumb): very high conversion (>40%), very low churn (<3% monthly), strong unit economics.
 
 **Product signals:** significant value added since last pricing; product more mature.
 
@@ -107,18 +107,20 @@ Identifies which features customers value most: show sets of features, ask "most
 3. **Tied to value** — raise price but add features
 4. **Plan restructure** — change plans entirely (resets anchors)
 
+For existing auto-renewing consumer subscribers, notice is also law: California requires it 7-30 days before a price change takes effect, with cancellation information (Bus. & Prof. Code 17602, since July 2025). An earlier announcement does not replace it.
+
 ---
 
 ## Pricing Page Best Practices
 
 **Above the fold:** clear tier comparison, recommended tier highlighted, monthly/annual toggle, a CTA per tier.
 
-**Common elements:** feature comparison table, "who each tier is for," FAQ, annual discount callout (17-20% is the standard range), money-back guarantee, customer logos.
+**Common elements:** feature comparison table, "who each tier is for," FAQ, annual discount callout (17-20% is a common rule of thumb), money-back guarantee, customer logos.
 
 ### Pricing Psychology
 
 - **Anchoring:** show the higher-priced option first
-- **Decoy effect:** the middle tier should be the obviously best value
+- **Decoy effect:** an option clearly worse than your target tier, but not than the others, shifts choice toward the target (Huber, Payne & Puto, 1982)
 - **Charm pricing:** $49 vs $50 for value-positioned products
 - **Round pricing:** $50 vs $49 for premium positioning
 - **Rule of 100:** under $100, percentage discounts read bigger ("20% off"); over $100, absolute discounts read bigger ("$100 off")
@@ -136,7 +138,7 @@ Before setting prices:
 - [ ] Mapped features to tiers
 
 Structure:
-- [ ] Chosen number of tiers (3 is the default; more causes paralysis)
+- [ ] Chosen number of tiers (3 is the default, a rule of thumb; more gets harder to compare)
 - [ ] Tiers clearly differentiated
 - [ ] Price points based on research, not gut
 - [ ] Annual discount strategy (17-20%)

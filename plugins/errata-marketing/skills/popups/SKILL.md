@@ -30,15 +30,15 @@ If `.agents/product-marketing.md` exists (created by the product-marketing skill
 | Page count | After X pages in session | Multi-page research behavior |
 | Behavior-based | Cart abandonment, pricing page visits, repeat views | High-intent segments |
 
-Mobile can't detect exit intent — use back-button or scroll-up triggers instead.
+Touch devices have no cursor to signal exit intent — use scroll-up or inactivity triggers instead. Never hijack the back button to show a popup: Google treats that as spam (enforced since June 15, 2026).
 
 ## Benchmarks
 
 | Popup Type | Typical Conversion |
 |------------|-------------------|
-| Email capture popup | 2-5% |
-| Exit intent | 3-10% |
-| Click-triggered | 10%+ (self-selected) |
+| Email capture popup | About 2% average (Omnisend, 2025, 1.24B displays) |
+| Exit intent | About 2%, not better than scroll or time triggers on average (same data) |
+| Click-triggered | 10%+ (self-selected; rule of thumb) |
 
 Track: impression rate, conversion rate, immediate close rate, time to close.
 
@@ -77,7 +77,7 @@ Enters from a corner, doesn't block content, easy to dismiss — for chat, suppo
 
 - Headlines: "Get [result] in [timeframe]" / "Want [outcome]?" / "Join [X] people who..." / curiosity ("The one thing [audience] gets wrong about [topic]")
 - Subheads: expand the promise, kill an objection ("No spam, ever"), set expectations
-- CTAs: first person converts better — "Get My Discount" over "Get Your Discount"; specific over generic — "Send Me the Guide" over "Submit"
+- CTAs: first person often tests better — "Get My Discount" over "Get Your Discount"; specific over generic — "Send Me the Guide" over "Submit"
 - Decline links: polite, never guilt-trippy. "No thanks" / "Maybe later" — never "No, I don't want to save money"
 
 ---
@@ -92,8 +92,9 @@ Enters from a corner, doesn't block content, easy to dismiss — for chat, suppo
 ## Compliance & Accessibility
 
 - **GDPR:** clear consent language, privacy policy link, no pre-checked opt-ins
-- **Accessibility:** keyboard navigable (Tab/Enter/Esc), focus trap while open, screen-reader compatible, sufficient contrast
-- **Google:** intrusive interstitials hurt mobile SEO — no full-screen popups before content on mobile; cookie notices and reasonable banners are fine
+- **Cookies (EU/UK):** popup tools that store or read non-essential cookies or identifiers need prior consent (the UK exempts some statistical uses since the Data (Use and Access) Act 2025)
+- **Accessibility:** keyboard navigable (Tab/Enter/Esc), focus trap while a modal is open (not for non-blocking banners or slide-ins), screen-reader compatible, sufficient contrast
+- **Google:** intrusive interstitials can hurt search performance — don't cover the whole page with promotional popups; small banners are fine, and legally required dialogs (cookie consent, age gates) are not the target (Search Central)
 
 ---
 

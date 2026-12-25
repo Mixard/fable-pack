@@ -12,13 +12,13 @@ Diagnoses and resolves performance problems using measurement-first methodology:
 
 ## Core Web Vitals Thresholds
 
-Google's published field-data thresholds (75th percentile of page loads) are the target for any frontend performance work.
+Google's published field-data thresholds (web.dev; 75th percentile of page loads) are the target for any frontend performance work.
 
-- **LCP (Largest Contentful Paint)**: good < 2.5s, poor > 4.0s.
+- **LCP (Largest Contentful Paint)**: good <= 2.5s, poor > 4.0s.
   Measures perceived load speed.
-- **INP (Interaction to Next Paint)**: good < 200ms, poor > 500ms.
+- **INP (Interaction to Next Paint)**: good <= 200ms, poor > 500ms.
   Measures responsiveness to input; replaced FID as the responsiveness Core Web Vital.
-- **CLS (Cumulative Layout Shift)**: good < 0.1, poor > 0.25.
+- **CLS (Cumulative Layout Shift)**: good <= 0.1, poor > 0.25.
   Measures visual stability.
 
 Optimize the metric that's actually failing in field data (CrUX / RUM), not the one that's easiest to move in a synthetic lab test - lab and field results can disagree.
@@ -47,9 +47,9 @@ Common root causes, checked before reaching for exotic fixes:
 ## Caching Decision Rules
 
 - Cache data that is expensive to produce and read far more often than it changes.
-  Do not cache data that changes about as often as it's read - the miss rate approaches 100% and the cache is pure overhead.
+  Do not cache data that changes about as often as it's read - with invalidation on each write, equal read and write rates give only about a 50% hit rate (lower as writes outnumber reads), often not worth the overhead.
 - Decide invalidation before writing the read path: TTL where staleness is tolerable, event-driven invalidation where correctness matters, write-through where reads must never see stale data after a write from the same request.
-- Cache at the layer closest to the client that can still serve a correct response: CDN/edge, then HTTP cache, then application/object cache, then database query cache.
+- Cache at the layer closest to the client that can still serve a correct response: browser HTTP cache, then CDN/edge, then application/object cache, then database-side caching such as materialized views (MySQL 8.0 removed its query cache).
   Skipping a nearer layer to cache further back wastes latency budget for no reason.
 - Never cache personalized or authorization-sensitive responses at a shared layer (CDN, shared Redis key) without folding identity/permission into the cache key.
 - A cache with no eviction policy and no invalidation path is a memory leak with extra steps - define both before it ships.
@@ -88,6 +88,7 @@ Independent of test type:
 - Set a numeric budget per Core Web Vital and per critical API endpoint before building, not after users complain.
   A budget defined retroactively is just a description of whatever the system currently does.
 - Enforce budgets as CI gates (Lighthouse CI, a load-test assertion) so a regression fails the build automatically.
+  Lab runs cannot measure INP (no user input): gate on Total Blocking Time there and watch INP in field data.
   A budget that's only checked manually gets skipped under deadline pressure.
 - Treat a budget breach with the same severity as a failing test, not an advisory warning - an "advisory" performance check is one nobody acts on until it's an incident.
 

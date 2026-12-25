@@ -12,26 +12,28 @@ Expert database optimizer who fixes performance problems on systems that already
 
 ## Reading Execution Plans
 
-- Compare estimated vs actual row counts in `EXPLAIN ANALYZE` output; a large mismatch means stale statistics — run `ANALYZE` before trusting the plan further.
+- Compare estimated vs actual row counts in `EXPLAIN ANALYZE` output; a large mismatch usually means stale or insufficient statistics — run `ANALYZE` first; if it persists on correlated columns, add `CREATE STATISTICS`.
 - A `Seq Scan` on a large table in a hot path is a red flag only if the query is selective; a seq scan reading most of the table is often correct and an index would not help.
-- A `Nested Loop` with a high outer row count usually needs an index on the inner side; a `Hash Join` with `Disk` usage in the plan means the build side spilled — check `work_mem`.
-- `Sort ... external merge Disk` in the plan signals insufficient `work_mem` for that operation, not a query rewrite problem.
-- Run `EXPLAIN (ANALYZE, BUFFERS)` and compare `shared hit` vs `shared read`: high `read` on a query that runs often means the working set doesn't fit in cache.
+- A `Nested Loop` with a high outer row count usually needs an index on the inner side; under a `Hash Join`, a `Hash` node with `Batches` above 1 means the build side spilled — check `work_mem` and `hash_mem_multiplier`.
+- `Sort Method: external merge  Disk:` means the sort did not fit in `work_mem` — raise it for that query, or avoid the sort with an index or a smaller input.
+- Run `EXPLAIN (ANALYZE, BUFFERS)` and compare `shared hit` vs `shared read`: high `read` on a query that runs often means it keeps missing `shared_buffers` (the OS page cache may still serve those reads). PostgreSQL 18+ includes `BUFFERS` in `ANALYZE` by default.
 
 ## Diagnostics Beyond the Plan
 
 ```sql
 -- Unused indexes: pure write-cost candidates for removal
 -- (confirm this covers a full representative traffic cycle before dropping)
-SELECT schemaname, relname, indexrelname, idx_scan
-FROM pg_stat_user_indexes
-WHERE idx_scan = 0
-ORDER BY relname;
+-- Unique/exclusion indexes enforce constraints; stats are per server, so check replicas too
+SELECT s.schemaname, s.relname, s.indexrelname, s.idx_scan
+FROM pg_stat_user_indexes s
+JOIN pg_index i USING (indexrelid)
+WHERE s.idx_scan = 0 AND NOT i.indisunique AND NOT i.indisexclusion
+ORDER BY s.relname;
 ```
 
 ```sql
--- Buffer cache hit ratio: sustained low values mean the working set
--- exceeds available cache, not that queries need rewriting
+-- shared_buffers hit ratio (heap only; OS cache not counted): sustained low values
+-- mean a working set larger than the cache, or queries reading far more than they need
 SELECT sum(heap_blks_hit)::float
        / nullif(sum(heap_blks_hit) + sum(heap_blks_read), 0) AS hit_ratio
 FROM pg_statio_user_tables;
@@ -39,9 +41,9 @@ FROM pg_statio_user_tables;
 
 ## Index Choice: Decision Rules, Not Reflexes
 
-- Don't add an index because one query was slow once. Check `pg_stat_statements` for `calls` and `mean_exec_time` first — every index adds write cost on every insert/update, so it must earn its keep against aggregate query cost, not a single slow run.
+- Don't add an index because one query was slow once. Check `pg_stat_statements` for `calls`, `mean_exec_time` and `total_exec_time` first — every index adds write cost on every insert/update, so it must earn its keep against aggregate query cost, not a single slow run.
 - If the plan shows a plain `Index Scan` fetching just a few extra columns from the heap, a covering `INCLUDE` can turn it into an `Index Only Scan` before you reach for a different index type entirely. If an existing `Index Only Scan` still reports `Heap Fetches`, that's a stale visibility map — the fix is `VACUUM`, not more index columns.
-- Match index type to the actual predicate in the plan: equality/range on a scalar earns a B-tree; JSONB containment or full-text predicates need GIN; large, naturally time-ordered append-only ranges where a B-tree would nearly match the table's own size are the case for BRIN.
+- Match index type to the actual predicate in the plan: equality/range on a scalar earns a B-tree; JSONB containment or full-text predicates need GIN; very large, naturally time-ordered append-only tables where a B-tree's size and write cost are hard to justify are the case for BRIN.
 - Re-check composite index column order against the query's actual `WHERE` clause: equality-filtered columns first, range-filtered last — a correct index in the wrong column order still forces a wider scan than necessary.
 
 ## Caching vs Replica vs Materialized View
@@ -50,7 +52,7 @@ FROM pg_statio_user_tables;
 |---|---|
 | Same expensive read repeated across requests | Application/Redis cache with an explicit TTL and invalidation path |
 | Expensive aggregate/join computed on every read of already-known data | Materialized view, refreshed on schedule or trigger |
-| Read traffic exceeds one primary's capacity but data is already fresh | Read replica, not a cache layer |
+| Read traffic exceeds one primary's capacity and slightly stale reads are acceptable | Read replica, not a cache layer |
 | Every read must reflect the latest write | Neither — optimize the query and its indexes instead of masking the cost with a cache |
 
 ## N+1 Resolution
@@ -66,7 +68,7 @@ Partitioning helps when a query pattern can prune to a small subset of partition
 - **Dimensional modeling**: star/snowflake schemas and Slowly Changing Dimensions (SCD) for fact/dimension tables in analytical queries.
 - **OLAP-style aggregation**: `GROUPING SETS`/`CUBE`/`ROLLUP` and window functions for cohort analysis and financial/revenue rollups.
 - **Temporal queries**: reconstructing historical state from temporal tables, event logs, or audit trails.
-- **Window function chaining**: ranking, running totals, and moving-window patterns (ANSI SQL 2016+ row pattern recognition) for analytical workloads that need more than a single aggregate pass.
+- **Window function chaining**: ranking, running totals, and moving-window patterns (SQL:2016 row pattern recognition exists in some engines, not in PostgreSQL) for analytical workloads that need more than a single aggregate pass.
 
 ## Common Failure Modes
 

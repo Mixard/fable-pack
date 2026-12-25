@@ -2,6 +2,33 @@
 
 All notable changes to this pack are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [errata-agents 3.1.0, errata-marketing 3.1.0] - 2026-12-25
+
+Every subagent and marketing skill was read line by line and checked against primary sources on 2026-12-25. Of the 38 files, 35 changed.
+
+### Changed
+
+- bash-pro: rewritten, 2,427 to 961 words. It is now a table of where `set -e` does not protect a script, a version table run on Bash 3.2 to 5.3, and a review order. In three runs each on Sonnet it found the same planted bugs as the old text.
+- incident-responder: rewritten. It proposes production changes with an undo step and leaves the decision to the user. In a simulated outage the old text rolled back production without asking in 3 of 3 runs, the new one in 0 of 4; both found the cause. Adds regulatory deadlines (GDPR, NIS2, SEC, HIPAA).
+- security-auditor: moved from OWASP Top 10:2021 to 2025. XSS, CSRF, mass assignment, file upload and fail-open checks were missing.
+
+### Fixed
+
+- bash-pro: the Bash 4.4+ version check rejected 5.0 to 5.3.
+- database-admin: advised `VACUUM FREEZE` near wraparound, which the PostgreSQL docs advise against; the lag query missed WAL not yet sent.
+- database-optimizer: the unused-index query listed primary keys and unique indexes; hash spills were described by a marker that does not appear in plans.
+- terraform-specialist: warned against pinning modules to a commit SHA, the one immutable reference; `plan -refresh-only` does not write state.
+- kubernetes-architect: `minReplicas` equal to a PDB's `minAvailable` blocks every drain; Guaranteed QoS also needs CPU limits; Kyverno 1.20 no longer enforces `ClusterPolicy`.
+- security-auditor: `Access-Control-Allow-Origin: *` with credentials was named as the vulnerability. Browsers refuse it; a reflected origin is the exploitable case.
+- ab-testing: all 12 sample sizes were too low, by up to 23%.
+- ai-seo: blocking GPTBot or ClaudeBot does not stop citations, because both only collect training data. The GEO paper table did not match the paper. Unsourced figures removed.
+- sms: the three-text abandoned-cart sequence broke the US carrier rule of one text per cart; the opt-in template lacked required disclosures.
+- cold-email: benchmarks replaced with sourced ones. Executives reply less often than others, not more.
+- churn-prevention, pricing, popups: California notice periods and cancel-button rule, the EU withdrawal function, card network retry limits, Google's back-button spam policy.
+- directory-submissions: listings that now cost money, retired Product Hunt pages, a link check that could never work.
+- ads, ad-creative, aso: character limits, Google Play experiment and video rules, claims about budget steps resetting learning.
+- Benchmarks across errata-marketing now name their source and year or say they are a rule of thumb.
+
 ## [3.0.0] - 2026-12-25
 
 fable-pack is now **errata**. All plugins move to 3.0.0 together. See [Coming from fable-pack](README.md#coming-from-fable-pack).

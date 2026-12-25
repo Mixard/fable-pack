@@ -63,14 +63,14 @@ Run all four against a proposed split before implementing it - a boundary that f
   A chain of default (often unbounded) timeouts is how one slow dependency stalls an entire request chain.
   Set this before writing the retry policy - a retry policy layered on top of an unbounded timeout just multiplies the time a caller can be stuck.
 - **Retries**: retry only idempotent operations, with exponential backoff plus jitter and a hard cap on attempt count (in practice a small fixed number, not "keep trying").
-  Retry on network errors, 5xx, and 429 (honoring `Retry-After` when present); don't retry other 4xx - retrying a client error just repeats the failure.
+  Retry on network errors, 5xx, 408, and 429 (honoring `Retry-After` when present); don't retry other 4xx - retrying a client error just repeats the failure.
   A retry without a cap is self-inflicted traffic amplification during an outage.
 - **Circuit breakers**: open the circuit after a consecutive-failure count or an error-rate threshold over a rolling window, then fail fast until a cooldown elapses and a half-open probe succeeds.
   Use this for calls to a dependency whose failure could cascade or whose latency could exhaust caller resources; skip it for cheap in-process or same-host calls where the overhead isn't worth it.
 - Combine all three with a fallback (cached response, degraded feature, default value) wherever the caller can tolerate a stale or partial answer.
   A timeout/retry/circuit-breaker stack with no fallback just fails faster, it doesn't fail more gracefully.
-- Back every published contract with a consumer-driven contract test (e.g. Pact) between the provider and its consumers.
-  This is what actually catches a boundary violation before it reaches production, rather than relying on the boundary tests above being re-checked manually on every change.
+- Back every contract whose consumers you can identify with a consumer-driven contract test (e.g. Pact, which is a poor fit for public APIs).
+  This is what actually catches a breaking contract change before it reaches production, rather than relying on the boundary tests above being re-checked manually on every change.
 
 ## Key Distinctions
 

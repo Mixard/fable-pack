@@ -23,26 +23,26 @@ Work with what the user gives you. Don't block on missing inputs — use what yo
 
 ## Benchmarks (2024-2025)
 
-| Metric | Average | Good | Excellent |
-|--------|---------|------|-----------|
-| Open rate | 27.7% | 40-45% | 50%+ |
-| Reply rate | 4-5.8% | 5-10% | 10-15% (best-in-class 15-25%) |
-| Positive reply share | ~48% | 55-60% | 62-65% |
-| Meeting booking rate | 0.5-1% | 1-2% | 2.3%+ |
-| Bounce rate | 7.5% | <4% | <2% |
+| Per email sent | Average rep | Top 25% | Top 10% |
+|----------------|-------------|---------|---------|
+| Open rate | 27.3% | 46.5% | 57.9% |
+| Reply rate | 1.9% | 4.6% | 7.9% |
+| Meetings booked | 0.3% | 1.3% | 2.3% |
 
-**Realistic funnel:** 500 emails → 100 opens (20%) → 25 replies (5%) → 8 positive (30%) → 4 meetings (50%) → 1 client (25% close). About 0.2% end-to-end for average performers.
+Source: Gong with 30 Minutes to President's Club, 85M+ cold emails (2025). Definitions move the numbers a lot: average reply rate was 3.43% in Instantly's 2025 sends (top 10% 10.7%+) and 0.45% in Belkins' 2025 data (7.5M emails, replies per email sent). Apple Mail Privacy Protection inflates opens, so judge on replies and meetings. Keep bounces under 2% (rule of thumb).
 
-**Performance levers, ranked by impact:**
-1. **Hook type** — timeline/trigger hooks outperform problem hooks by 3.4x in meetings booked
-2. **Personalization depth** — up to 250% more replies
-3. **Brevity** — 25-75 words optimal; under 75 words = 83% more replies
-4. **Targeting precision** — campaigns of ≤50 contacts get 2.76x higher reply rates
-5. **Follow-up** — the first follow-up alone adds 49% more replies
-6. **Reading level** — 3rd-5th grade = 67% more replies
-7. **Send timing** — Tue-Thu; Thursday peaks at 6.87% reply rate; 9-11 AM or 1-3 PM prospect-local
+**What that means for 500 emails:** an average rep gets about 10 replies and 1-2 meetings; a top-10% rep about 40 replies and 11-12 meetings.
 
-**Context:** reply rates fell from 7-8% (2020-2022) to 4-5.8% — inbox saturation and AI-generated volume. The gap between average and excellent is widening, so craft matters more, not less. Also: contacting 1-2 people per company gets 7.8% replies; 10+ contacts per company drops to 3.8%.
+**Performance levers** (sources measure differently, so the order is a rule of thumb):
+1. **Hook type** — timeline hooks (results reached over a stated period) beat problem hooks 3.4x in meetings booked (one agency compilation, The Digital Bloom 2025, sample not stated)
+2. **Personalization depth** — about 2x replies (Woodpecker platform data: ~18% vs ~9%)
+3. **Brevity** — under 100 words; 51-100 words replied 2.6% vs 2.0% at 101-150 (Gong); Lavender advises 25-50
+4. **Targeting precision** — campaigns under 50 contacts replied 5.8% vs 2.1% for 1,000+ (Woodpecker)
+5. **Follow-up** — the first follow-up adds up to 49% more replies (Belkins, 2024)
+6. **Reading level** — 3rd-5th grade; a 5th-grade email gets 67% more replies (Lavender)
+7. **Send timing** — Wed/Thu and 8 AM-noon led in Belkins' 2025 data, by small margins
+
+**Context:** Belkins' reply rate fell from 6.8% (2023) to 5.8% (2024), and from 0.50% to 0.40% per email sent between the halves of 2025. Craft matters more, not less. Also: contacting 1-2 people per company got 7.8% replies vs 3.8% for 10+ (Belkins, 2024).
 
 ---
 
@@ -69,7 +69,7 @@ Interest-based CTAs ("Worth exploring?" / "Would this be useful?") beat meeting 
 
 | Level | What | Impact |
 |-------|------|--------|
-| 1 — Merge tags | First name, company, title | Table stakes, ~5% lift, not differentiating |
+| 1 — Merge tags | First name, company, title | Table stakes, small lift, not differentiating |
 | 2 — Industry/segment | Industry-specific pains, trends, regulation | Scalable via micro-segmentation |
 | 3 — Role | Challenges specific to their role and seniority | "As Head of Sales, pipeline consistency is probably..." |
 | 4 — Individual | Specific, timely observation connected to your problem | Gold standard: "Noticed you're hiring 3 SDRs — most teams hit follow-up fatigue during onboarding" |
@@ -112,33 +112,33 @@ Choose a shape that fits the situation, or write freeform if it flows:
 Short, boring, internal-looking. The subject line's only job is to get the email opened.
 
 **The data:**
-- 2-word subject lines get 60% more opens than 5-word; going from 2 to 4 words cuts replies 17.5%
-- 2-4 words yield 46% open rates vs 34% for 10 words (5.5M-email study)
-- All-lowercase outperforms title case for cold outreach — looks internal, not vendor
-- Subject lines that look like they came from a colleague double open rates
-- First name in the subject line = 12% fewer replies (signals automation); contextual personalization (pain point, competitor, trigger event) boosts opens 26-50%
-- Specific pain questions work ("Need help with {{challenge}}?"); generic questions fail ("Quick question?")
+- 2-word subject lines get 60% more opens than 5-word; going from 2 to 4 words cuts replies 17.5% (Lavender)
+- 2-4 words yield 46% open rates vs 34% for 10 words (Belkins, 5.5M emails from 2024)
+- All-lowercase opened best in Gong's data; Belkins found it level with title case
+- Make it look like it came from a colleague
+- First name in the subject line = 12% fewer replies (Salesloft, via Lavender); Belkins saw personalized subjects open 46% vs 35%
+- Specific beats generic ("Need help with {{challenge}}?" over "Quick question?"); data on question subjects is mixed
 
-**High performers:** "reply rates" · "trial delays" · "hiring ops" · "Q2 forecast" · "new patients" · "second page"
+**Examples:** "reply rates" · "trial delays" · "hiring ops" · "Q2 forecast" · "new patients" · "second page"
 
-**Avoid (with measured impact):** salesy words like "increase/boost/ROI" (-17.9% opens), urgency words (below 36% opens), excessive punctuation (-36%), numbers and percentages in subject (-46%), pitching the product in the subject (-57% replies), fake "Re:"/"Fwd:", emojis.
+**Avoid:** buzzwords and numbers (up to -17.9% opens, Gong), marketing hype, urgency, generic greetings (opens below 36%, Belkins), punctuation (-36% opens, Lavender), pitching the product, fake "Re:"/"Fwd:", emojis.
 
-**C-suite:** executives get 300-400 emails/day but respond 23% more often than non-C-suite when an email passes their filter. Ultra-concise, human, understated: "{{companyInitiative}}" · "a question" · "an update."
+**C-suite:** harder to reach, not easier — C-level were 30.2% less likely to reply than non-executives (Gong). Ultra-concise, human, understated: "{{companyInitiative}}" · "a question" · "an update."
 
 ---
 
 ## Follow-Up Sequences
 
-55% of replies come from follow-ups; 48% of salespeople never send even one.
+Follow-ups bring 42% (Instantly) to 58.6% (Belkins) of all replies (2025 sends).
 
-**How many:** 3-5 total emails. 4-7 email campaigns get 27% reply rates vs 9% for 1-3 (20M-email study), but by the 4th follow-up response rates drop 55% and spam complaints triple. Cap at 4 follow-ups; each must add genuinely new value.
+**How many:** 3-5 total emails. Woodpecker reports 8.3% reply rates for 3-5 follow-ups vs 4.1% with none; Belkins (2024, 16.5M emails) found that by the 4th follow-up replies were down 55% and spam complaints had tripled (0.5% → 1.6%). Cap at 4 follow-ups; each must add genuinely new value.
 
 **Cadence (increasing gaps):**
 
 | Touch | Day | Notes |
 |-------|-----|-------|
 | Initial | 0 | Maximum personalization investment |
-| Follow-up 1 | 3 | Waiting 3 days lifts response up to 31% |
+| Follow-up 1 | 3 | Give them a few days (rule of thumb) |
 | Follow-up 2 | 7-8 | Different angle |
 | Follow-up 3 | 14 | New value piece |
 | Follow-up 4 | 21-28 | Breakup email |
@@ -153,7 +153,7 @@ Short, boring, internal-looking. The subject line's only job is to get the email
 | FU 3 | Industry trend or relevant resource |
 | FU 4 | Breakup — acknowledge silence, leave door open |
 
-**The breakup email** gets 10-15% response rates with cold prospects (loss aversion). Structure: acknowledge the outreach, validate their possible lack of interest, state it's your last email, leave the door open:
+**The breakup email:** breakup language in a bump email went with 89% higher reply rates (Gong, 2025). Structure: acknowledge the outreach, validate their possible lack of interest, state it's your last email, leave the door open:
 
 > I haven't heard back, so I'll assume now isn't the right time. Before I close the loop: [1-sentence insight or resource]. If that changes things, feel free to reply. Otherwise, no hard feelings — good luck with [their goal].
 
@@ -161,7 +161,7 @@ Or the 1-2-3 format: "Reply with a number: 1 — Interested. 2 — Not now, chec
 
 If you send a breakup email, honor it.
 
-**Phrases that kill response:** "I never heard back" (-12% meeting bookings), "Just checking in," "Bumping this to the top of your inbox," "Did you see my last email?"
+**Phrases that kill response:** "I never heard back" (-14% meetings booked, Gong), "Just checking in," "Bumping this to the top of your inbox," "Did you see my last email?"
 
 ---
 
@@ -174,7 +174,7 @@ If you send a breakup email, honor it.
 - Mid-level: more specific value ("Want me to walk through how [Company] saved 15 hours/week?")
 - Technical: precise, no fluff
 
-**Cultural calibration:** US — direct, casual, shorter (4.1% avg response). UK — polite, insight-led, slightly longer. Germany/DACH — precise, data-driven, detail-oriented. Scandinavia — fact-based, egalitarian, concise. Europe overall averages 3.1%, APAC 2.8%.
+**Cultural calibration:** US — direct, casual, shorter. UK — polite, insight-led, slightly longer. Germany/DACH — precise, data-driven, detail-oriented. Scandinavia — fact-based, egalitarian, concise.
 
 ---
 
@@ -195,7 +195,8 @@ Before presenting:
 - HTML, images, or multiple links
 - Identical templates with only {{FirstName}} swapped
 - Unsubstantiated claims ("300% more leads" with no proof)
-- Pushy language — "Act Now" stacking increases spam flagging 67%
+- Pushy language — "Act Now" stacking
+- Sending without the mailbox basics — Gmail and Yahoo require SPF or DKIM from every sender; above 5,000/day to consumer inboxes, Gmail, Yahoo and Outlook.com require SPF, DKIM and DMARC (Gmail and Yahoo also one-click unsubscribe on marketing mail). Keep spam complaints under 0.3%
 
 ---
 
