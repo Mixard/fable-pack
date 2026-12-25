@@ -1,0 +1,17 @@
+{
+  "name": "errata-marketing",
+  "description": "Marketing skills with concrete frameworks and benchmark numbers: SEO, ads, cold email, pricing, offers, churn, and customer research.",
+  "version": "3.0.0",
+  "author": {
+    "name": "mixardeee"
+  },
+  "license": "MIT",
+  "keywords": [
+    "marketing",
+    "seo",
+    "cro",
+    "copywriting",
+    "ads",
+    "pricing"
+  ]
+}

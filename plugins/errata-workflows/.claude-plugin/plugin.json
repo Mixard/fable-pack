@@ -1,0 +1,16 @@
+{
+  "name": "errata-workflows",
+  "description": "Working methods sized to the task: design, planning, plan execution, test-driven development, debugging, verification, review, and long autonomous runs.",
+  "version": "3.0.0",
+  "author": {
+    "name": "mixardeee"
+  },
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "tdd",
+    "debugging",
+    "planning",
+    "verification"
+  ]
+}

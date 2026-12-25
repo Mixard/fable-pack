@@ -1,0 +1,16 @@
+{
+  "name": "errata-agents",
+  "description": "Curated specialist subagents: code and architecture review, security, infrastructure, databases, reliability and incident response.",
+  "version": "3.0.0",
+  "author": {
+    "name": "mixardeee"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "subagents",
+    "review",
+    "languages",
+    "infrastructure"
+  ]
+}

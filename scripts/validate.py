@@ -48,6 +48,8 @@ def check_md(path, kind):
     desc = fields.get("description", "")
     if desc in (">", ">-", "|", "|-"):
         err(f"{path}: multiline YAML description not supported - use a single line so the length cap applies")
+    if desc[:1] not in "\"'" and (": " in desc or " #" in desc):
+        err(f"{path}: unquoted description contains ': ' or ' #' - invalid or truncated in strict YAML parsers, use ' - '")
     if len(desc) > 400:
         err(f"{path}: description is {len(desc)} chars (max 400 - keep router triggers compact)")
     if kind == "skill":

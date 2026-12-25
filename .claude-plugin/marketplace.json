@@ -1,5 +1,5 @@
 {
-  "name": "fable-pack",
+  "name": "errata",
   "owner": {
     "name": "mixardeee"
   },
@@ -9,8 +9,8 @@
   },
   "plugins": [
     {
-      "name": "fable-mobile",
-      "source": "./plugins/fable-mobile",
+      "name": "errata-mobile",
+      "source": "./plugins/errata-mobile",
       "description": "Mobile knowledge skills for iOS and Android app work: Apple platform APIs (Swift 6.2 concurrency, iOS 26 Liquid Glass, Foundation Models), Xcode icon generation, WCAG 2.2 mapping, and Expo-app essentials researched from primary sources - share/keyboard extensions via expo-apple-targets, store compliance calendar, subscriptions, speech-to-text. Pairs with the official expo plugin and rcosteira79/android-skills.",
       "category": "development",
       "tags": [
@@ -21,8 +21,8 @@
       ]
     },
     {
-      "name": "fable-web",
-      "source": "./plugins/fable-web",
+      "name": "errata-web",
+      "source": "./plugins/errata-web",
       "description": "Web framework knowledge skills: Next.js 16 Turbopack, Angular 19-21, Prisma, PM2 services, self-contained HTML slide decks, Playwright demo recording.",
       "category": "development",
       "tags": [
@@ -33,8 +33,8 @@
       ]
     },
     {
-      "name": "fable-integrations",
-      "source": "./plugins/fable-integrations",
+      "name": "errata-integrations",
+      "source": "./plugins/errata-integrations",
       "description": "Exact API schemas and MCP configs for third-party services: X API, Jira, Nutrient DWS, Gemini free tier, Mailtrap, LaraPlugins, CodeScene, DevFleet, x402 agent payments, self-hosted n8n.",
       "category": "development",
       "tags": [
@@ -44,8 +44,8 @@
       ]
     },
     {
-      "name": "fable-media",
-      "source": "./plugins/fable-media",
+      "name": "errata-media",
+      "source": "./plugins/errata-media",
       "description": "Media generation and processing: fal.ai models and parameters, VideoDB SDK, FFmpeg cutting/loudness/scene recipes with ElevenLabs TTS.",
       "category": "development",
       "tags": [
@@ -55,8 +55,8 @@
       ]
     },
     {
-      "name": "fable-niche",
-      "source": "./plugins/fable-niche",
+      "name": "errata-niche",
+      "source": "./plugins/errata-niche",
       "description": "Niche stacks with version-gated gotchas: Ktor 3, Exposed 1.0, modern Perl, C++ tooling, tinystruct, Flox, Uncloud, Windows desktop E2E, gget, USPTO, DeFi AMM security.",
       "category": "development",
       "tags": [
@@ -68,9 +68,9 @@
       ]
     },
     {
-      "name": "fable-agents",
-      "source": "./plugins/fable-agents",
-      "description": "Curated specialist subagents: language experts, reviewers, infrastructure and incident response",
+      "name": "errata-agents",
+      "source": "./plugins/errata-agents",
+      "description": "Curated specialist subagents: code and architecture review, security, infrastructure, databases, reliability and incident response.",
       "category": "development",
       "tags": [
         "agents",
@@ -79,9 +79,9 @@
       ]
     },
     {
-      "name": "fable-workflows",
-      "source": "./plugins/fable-workflows",
-      "description": "Battle-tested development workflows: TDD, systematic debugging, planning, verification",
+      "name": "errata-workflows",
+      "source": "./plugins/errata-workflows",
+      "description": "Working methods sized to the task: design, planning, plan execution, test-driven development, debugging, verification, review, and long autonomous runs.",
       "category": "productivity",
       "tags": [
         "workflow",
@@ -91,9 +91,9 @@
       ]
     },
     {
-      "name": "fable-marketing",
-      "source": "./plugins/fable-marketing",
-      "description": "Marketing skills with concrete frameworks: CRO, SEO, copywriting, ads, pricing",
+      "name": "errata-marketing",
+      "source": "./plugins/errata-marketing",
+      "description": "Marketing skills with concrete frameworks and benchmark numbers: SEO, ads, cold email, pricing, offers, churn, and customer research.",
       "category": "marketing",
       "tags": [
         "marketing",
@@ -103,8 +103,8 @@
       ]
     },
     {
-      "name": "fable-guard",
-      "source": "./plugins/fable-guard",
+      "name": "errata-guard",
+      "source": "./plugins/errata-guard",
       "description": "Opt-in PreToolUse guardrails: block secret leaks and dangerous shell patterns deterministically",
       "category": "security",
       "tags": [
@@ -114,8 +114,8 @@
       ]
     },
     {
-      "name": "fable-legacy",
-      "source": "./plugins/fable-legacy",
+      "name": "errata-legacy",
+      "source": "./plugins/errata-legacy",
       "description": "Opt-in archive of skills and agents retired from the default plugins by the 2026-09-01 audit (model-known content); kept for older models and existing servers",
       "category": "development",
       "tags": [
@@ -123,5 +123,18 @@
         "archive"
       ]
     }
-  ]
+  ],
+  "renames": {
+    "fable-mobile": "errata-mobile",
+    "fable-web": "errata-web",
+    "fable-integrations": "errata-integrations",
+    "fable-media": "errata-media",
+    "fable-niche": "errata-niche",
+    "fable-agents": "errata-agents",
+    "fable-workflows": "errata-workflows",
+    "fable-marketing": "errata-marketing",
+    "fable-guard": "errata-guard",
+    "fable-legacy": "errata-legacy",
+    "fable-knowledge": null
+  }
 }

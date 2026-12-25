@@ -7,7 +7,7 @@ body:
     id: skill
     attributes:
       label: Skill or agent
-      description: Path or name, e.g. fable-knowledge/skills/x-api
+      description: Path or name, e.g. errata-integrations/skills/x-api
     validations:
       required: true
   - type: textarea

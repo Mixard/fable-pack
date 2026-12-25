@@ -8,10 +8,15 @@ body:
     attributes:
       label: Target plugin
       options:
-        - fable-knowledge
-        - fable-agents
-        - fable-workflows
-        - fable-marketing
+        - errata-mobile
+        - errata-web
+        - errata-integrations
+        - errata-media
+        - errata-niche
+        - errata-agents
+        - errata-workflows
+        - errata-marketing
+        - errata-guard
         - not sure
     validations:
       required: true

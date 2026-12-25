@@ -14,23 +14,23 @@ knowledge is worse than no knowledge - the model would otherwise hedge or search
 1. **Pick targets** (max 10 per sweep, rotate): the most version-fragile skills first.
    Fragility ranking:
    - pinned major versions in the name or first paragraph (nextjs-turbopack,
-     angular-developer - fable-web; swift-concurrency-6-2, ios26-liquid-glass -
-     fable-mobile; kotlin-exposed, kotlin-ktor - fable-niche)
-   - hosted API endpoints and pricing (fal-ai-media - fable-media; nutrient-api,
+     angular-developer - errata-web; swift-concurrency-6-2, ios26-liquid-glass -
+     errata-mobile; kotlin-exposed, kotlin-ktor - errata-niche)
+   - hosted API endpoints and pricing (fal-ai-media - errata-media; nutrient-api,
      mailtrap-email-integration, free-tier-scraper-apis, x-api, agent-payment-x402 -
-     fable-integrations)
-   - stable references (ffmpeg-media-recipes - fable-media, wcag22-reference -
-     fable-mobile) - lowest priority, check yearly at most.
+     errata-integrations)
+   - stable references (ffmpeg-media-recipes - errata-media, wcag22-reference -
+     errata-mobile) - lowest priority, check yearly at most.
    Track rotation state in `.claude/skills/freshness-sweep/last-sweep.md` (date + skills checked).
    Additionally, every sweep: check obra/superpowers releases (source of the 10 adapted
-   fable-workflows skills) for substantive methodology changes since the last sweep -
+   errata-workflows skills) for substantive methodology changes since the last sweep -
    plumbing/platform changes there do not count, only changed rules or tables.
 2. **Verify each target** with web search: current stable version, breaking changes since
    the version the skill documents, deprecated flags/endpoints the skill still recommends.
    Delegate per-skill checks to subagents on sonnet - this is mechanical verification.
 3. **File findings**: for each confirmed stale fact, open a GitHub issue with the
    outdated-info template:
-   `gh issue create -R Mixard/fable-pack --title "outdated: <skill>: <fact>" --body "..."`
+   `gh issue create -R Mixard/errata --title "outdated: <skill>: <fact>" --body "..."`
    Include: the stale claim (file + line), the current fact, the source URL, date checked.
 4. **Do not edit skills during the sweep** - the sweep finds, issues track, fixes are
    separate reviewed commits (then follow the release skill).

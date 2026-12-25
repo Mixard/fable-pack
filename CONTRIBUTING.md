@@ -6,7 +6,7 @@ Contributions are welcome: new skills, new agents, fixes for outdated informatio
 
 This pack is curated, not exhaustive. Before submitting, check your content against the selection principle:
 
-**fable-mobile, fable-web, fable-integrations, fable-media, and fable-niche** accept only knowledge a strong model would otherwise hallucinate:
+**errata-mobile, errata-web, errata-integrations, errata-media, and errata-niche** accept only knowledge a strong model would otherwise hallucinate:
 
 - exact API schemas, endpoints, request/response shapes
 - exact CLI flags and commands for specific tools
@@ -17,11 +17,11 @@ This pack is curated, not exhaustive. Before submitting, check your content agai
 
 It does NOT accept process rituals, generic best practices, personas, or advice a strong model produces reliably on its own.
 
-**fable-agents** accepts deep specialist subagents with concrete, tool-specific knowledge. Breadth without depth is rejected.
+**errata-agents** accepts deep specialist subagents with concrete, tool-specific knowledge. Breadth without depth is rejected.
 
-**fable-workflows** accepts battle-tested development methodologies with hard rules and anti-pattern tables, not motivational checklists.
+**errata-workflows** accepts working methods that prevent a mistake models actually make. State each rule once, with its reason, and size the process to the task. No motivational checklists, no capitalized absolutes.
 
-**fable-marketing** accepts frameworks with concrete numbers, benchmarks, and templates.
+**errata-marketing** accepts frameworks with concrete numbers, benchmarks, and templates.
 
 ## Format
 
@@ -34,7 +34,7 @@ description: What it covers and when to use it, key use case first.
 ---
 ```
 
-Agents: `plugins/fable-agents/agents/<name>.md` with `name` and `description` frontmatter; `description` must state when to delegate to the agent.
+Agents: `plugins/errata-agents/agents/<name>.md` with `name` and `description` frontmatter; `description` must state when to delegate to the agent.
 
 Rules for all content:
 

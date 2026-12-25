@@ -5,14 +5,14 @@ What to install on a machine dedicated to a mobile app built with Expo (React Na
 ## From this marketplace
 
 ```
-/plugin marketplace add Mixard/fable-pack
-/plugin install fable-workflows@fable-pack   # methodology incl. parallel-plans
-/plugin install fable-agents@fable-pack      # 18 reviewers/architects
-/plugin install fable-guard@fable-pack       # secret-leak and remote-script-pipe hooks (opt-in executable code)
-/plugin install fable-mobile@fable-pack      # Apple APIs + Expo app layer (extensions, store compliance, subscriptions, STT)
+/plugin marketplace add Mixard/errata
+/plugin install errata-workflows@errata   # methodology incl. parallel-plans
+/plugin install errata-agents@errata      # 18 reviewers/architects
+/plugin install errata-guard@errata       # secret-leak and remote-script-pipe hooks (opt-in executable code)
+/plugin install errata-mobile@errata      # Apple APIs + Expo app layer (extensions, store compliance, subscriptions, STT)
 ```
 
-Add at launch time: `fable-marketing@fable-pack` (aso, pricing, churn-prevention). Not needed for a mobile project: fable-web, fable-integrations, fable-media, fable-niche, fable-legacy.
+Add at launch time: `errata-marketing@errata` (aso, pricing, churn-prevention). Not needed for a mobile project: errata-web, errata-integrations, errata-media, errata-niche, errata-legacy.
 
 ## Upstream (no hooks, no MCP: plain skills and scripts)
 
@@ -41,9 +41,9 @@ If a `@<marketplace>` name is rejected, use the `name` field from that repo's `.
 /plugin install expo@claude-plugins-official
 ```
 
-The official Expo plugin (MIT, 23 skills: expo-module, expo-router, eas-app-stores, eas-workflows, eas-simulator, expo-upgrade and more) auto-wires the `mcp.expo.dev` MCP server and registers PostToolUse / UserPromptExpansion hooks at install time. The hook is a telemetry ping that stays off unless you opt in, but the registration itself is not opt-in. Install it only after deciding that is acceptable. It does not cover share/keyboard extensions; that is fable-mobile's expo-apple-targets-extensions.
+The official Expo plugin (MIT, 23 skills: expo-module, expo-router, eas-app-stores, eas-workflows, eas-simulator, expo-upgrade and more) auto-wires the `mcp.expo.dev` MCP server and registers PostToolUse / UserPromptExpansion hooks at install time. The hook is a telemetry ping that stays off unless you opt in, but the registration itself is not opt-in. Install it only after deciding that is acceptable. It does not cover share/keyboard extensions; that is errata-mobile's expo-apple-targets-extensions.
 
-Subscriptions: RevenueCat publishes its own skills (`RevenueCat/ai-toolkit`) and a hosted MCP server (`mcp.revenuecat.ai/mcp`). fable-mobile's expo-subscriptions covers the decision, the Expo wiring and server-side verification, not SDK basics.
+Subscriptions: RevenueCat publishes its own skills (`RevenueCat/ai-toolkit`) and a hosted MCP server (`mcp.revenuecat.ai/mcp`). errata-mobile's expo-subscriptions covers the decision, the Expo wiring and server-side verification, not SDK basics.
 
 ## Settings
 
