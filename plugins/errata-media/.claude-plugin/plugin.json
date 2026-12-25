@@ -1,7 +1,7 @@
 {
   "name": "errata-media",
   "description": "Media generation and processing: fal.ai models and parameters, VideoDB SDK, FFmpeg cutting/loudness/scene recipes with ElevenLabs TTS.",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "author": {
     "name": "mixardeee"
   },

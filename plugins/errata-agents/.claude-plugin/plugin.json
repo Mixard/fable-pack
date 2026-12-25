@@ -1,7 +1,7 @@
 {
   "name": "errata-agents",
-  "description": "Curated specialist subagents: language experts, code reviewers, infrastructure, and incident response. Selected for depth over breadth.",
-  "version": "2.0.0",
+  "description": "Curated specialist subagents: code and architecture review, security, infrastructure, databases, reliability and incident response.",
+  "version": "3.0.0",
   "author": {
     "name": "mixardeee"
   },

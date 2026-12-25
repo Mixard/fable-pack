@@ -2,7 +2,7 @@
 
 Question asked by the maintainer: the orchestrator model got smarter (Claude Fable 5.1, knowledge cutoff June 2026). Which skills still earn their place, which have become ballast, what must change, and what is missing for the next project (a mobile app: Expo + native Kotlin/Swift modules).
 
-Method, findings, verdicts and open decisions are below. Raw material (questions, blind answers, grades, dispute resolutions) lives in the session scratchpad `quiz/` directory; this document keeps only the results.
+Method, findings, verdicts and open decisions are below. Raw material (questions, blind answers, grades, dispute resolutions) was not kept; this document holds only the results.
 
 ## 1. Method
 
@@ -178,9 +178,9 @@ Mechanism: plugins install whole, and `skillOverrides` ignores plugin skills, so
 2. Language agents (golang-pro, java-pro, rust-pro; python-pro?) — remove or keep as role prompts.
 3. Pack structure for the single-project environment: domain-split fable-knowledge vs new fable-mobile plugin.
 4. parallel-plans: executors and merge authority (integration session proposed), enable agent teams or not.
-5. Whether the single-project environment is this server or a new one, and whether the app's landing/marketing lives there too.
+5. Whether the single-project environment is a separate machine.
 
 ## 9. Applied in this session
 
-- `~/.claude/settings.json`: `skillListingBudgetFraction: 0.02` (verified: 0 name-only skills in a fresh session; backup in the session scratchpad).
+- `~/.claude/settings.json`: `skillListingBudgetFraction: 0.02` (verified: 0 name-only skills in a fresh session).
 - No pack files were changed; all verdicts above await the maintainer's decision.

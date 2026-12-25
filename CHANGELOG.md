@@ -2,6 +2,28 @@
 
 All notable changes to this pack are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [3.0.0] - 2026-12-25
+
+fable-pack is now **errata**. All plugins move to 3.0.0 together. See [Coming from fable-pack](README.md#coming-from-fable-pack).
+
+### Changed
+
+- **Breaking:** the marketplace is `errata` and every `fable-<name>` plugin is `errata-<name>`. Skill and agent names did not change. A `renames` map in marketplace.json moves existing installs; tested with a git-hosted marketplace, where the first two sessions after the update started before the renamed plugins were downloaded.
+- errata-workflows: 18 of 20 skills rewritten for current models, 42% shorter overall. Process is sized to the task, each rule is stated once with its reason, and plan execution makes and reports small rulings instead of stopping. Compared with the old text on six tasks, three runs each on Sonnet: plans about 30% shorter; a plan with a naming conflict was finished in 3 of 3 runs instead of 0 of 3; no difference on a small change, test-driven development, client facts, or branch cleanup.
+- errata-workflows: brainstorming no longer gates every change (#8); writing-plans records decisions and signatures instead of full code (#9); test-driven-development never deletes code the user already had (#10); subagent-driven-development caps fix rounds (#11); executing-plans keeps a ledger and ends with one review (#12); finishing-a-development-branch no longer offers to discard work and protects files that were never committed (#13).
+- README rewritten: what each skill is for, in one line.
+
+### Fixed
+
+- Reference skills rechecked against primary sources on 2026-12-25 in errata-mobile, errata-web, errata-integrations, errata-media and errata-niche, including the reported issues #1-#7.
+- errata-guard: placeholder and localhost connection strings no longer block a call. Encrypted, DSA and PGP private keys, `curl | sudo -E bash` and `curl | /bin/bash` are now caught.
+- kb-hygiene: the index script listed itself, its check always failed, and links without `./` were missed.
+- errata-legacy: four agent descriptions were invalid in strict YAML parsers. The validator now rejects this.
+
+### Removed
+
+- Internal planning notes under `docs/plans` and `docs/specs`.
+
 ## [fable-workflows 2.1.1] - 2026-09-16
 
 ### Fixed

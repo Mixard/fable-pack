@@ -9,7 +9,9 @@ Verify, let the user choose how to integrate, carry it out, clean up only what i
 
 ## Files that were never committed
 
-A file listed by `git status --porcelain` exists nowhere else: not on a branch, not in history. "Clean up" and "remove the worktree" do not cover it. Do not lose it by any route: `rm`, `git clean`, `git stash`, `git checkout`, `git worktree remove --force`, `discard_changes: true`. Show the list and ask what to do with those files. No answer means keep them and leave the worktree in place.
+A file listed by `git status --porcelain` exists nowhere else: not on a branch, not in history. "Clean up" and "remove the worktree" do not cover it. Do not lose it by any route: `rm`, `git clean`, `git stash`, `git checkout`, `git worktree remove --force`, `discard_changes: true`.
+
+Moving is not losing. When the user has already asked for the cleanup, move such files to the same relative path in the main checkout with `mv -n`, finish the cleanup, and say in the report where they are now and that they are still uncommitted. If the name is taken there, add the branch name to it (`notes-<branch>.md`). Ask instead, and leave the worktree in place until you have an answer, when the files look like unfinished work on this branch.
 
 ## 1. Verify
 
@@ -59,7 +61,7 @@ If tests fail on the merged result, leave branch and worktree in place and inves
 
 ## 5. Clean up the worktree
 
-Only after a merge or a confirmed discard, and only when `git -C "$WORKTREE_PATH" status --porcelain -uall` prints nothing or the user has decided about each file it lists. Gitignored files such as `.env` are not in that list and are deleted with the worktree; mention any that look hand-written.
+Only after a merge or a confirmed discard, and only when `git -C "$WORKTREE_PATH" status --porcelain -uall` prints nothing or every file it lists has been moved or decided on by the user. Gitignored files such as `.env` are not in that list and are deleted with the worktree; mention any that look hand-written.
 
 - **Normal checkout:** nothing to do.
 - **Created by EnterWorktree in this session, and you are still in it:** `ExitWorktree(action: "remove")`. If it refuses, it lists what would be lost; ask before `discard_changes: true`.

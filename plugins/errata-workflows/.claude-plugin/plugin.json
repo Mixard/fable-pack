@@ -1,7 +1,7 @@
 {
   "name": "errata-workflows",
-  "description": "Battle-tested development workflows: test-driven development, systematic debugging, planning, and verification before completion.",
-  "version": "2.1.1",
+  "description": "Working methods sized to the task: design, planning, plan execution, test-driven development, debugging, verification, review, and long autonomous runs.",
+  "version": "3.0.0",
   "author": {
     "name": "mixardeee"
   },

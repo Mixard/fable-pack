@@ -19,7 +19,7 @@ It does NOT accept process rituals, generic best practices, personas, or advice 
 
 **errata-agents** accepts deep specialist subagents with concrete, tool-specific knowledge. Breadth without depth is rejected.
 
-**errata-workflows** accepts battle-tested development methodologies with hard rules and anti-pattern tables, not motivational checklists.
+**errata-workflows** accepts working methods that prevent a mistake models actually make. State each rule once, with its reason, and size the process to the task. No motivational checklists, no capitalized absolutes.
 
 **errata-marketing** accepts frameworks with concrete numbers, benchmarks, and templates.
 

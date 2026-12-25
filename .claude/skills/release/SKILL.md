@@ -21,9 +21,9 @@ is invisible to every installed copy, including the maintainer's own.
 4. **Changelog**: add a `## [<plugin> <version>] - YYYY-MM-DD` section at the top of
    `CHANGELOG.md` (Keep a Changelog format, newest first).
 5. **Update README.md** to match the release: badge counts (skills/subagents), the
-   per-plugin section counts and skill/agent lists, and a new row in the "What's new"
-   table. Skipping this step is how the README drifted from the pack in the past -
-   grep README for every added/removed skill or agent name before committing.
+   counts in the plugin table, and the skill/agent lists. `assets/hero.svg` and
+   `assets/social-preview.png` carry counts too. Grep README for every added/removed
+   skill or agent name before committing; this is how it drifted in the past.
 6. **Commit and push** to `main` with a conventional message
    (`feat(<plugin>): ...` / `fix(<plugin>): ...`).
 7. **Verify CI**: `gh run list --limit 1` - the `validate` workflow must be `success`.

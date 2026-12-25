@@ -70,7 +70,7 @@
     {
       "name": "errata-agents",
       "source": "./plugins/errata-agents",
-      "description": "Curated specialist subagents: language experts, reviewers, infrastructure and incident response",
+      "description": "Curated specialist subagents: code and architecture review, security, infrastructure, databases, reliability and incident response.",
       "category": "development",
       "tags": [
         "agents",
@@ -81,7 +81,7 @@
     {
       "name": "errata-workflows",
       "source": "./plugins/errata-workflows",
-      "description": "Battle-tested development workflows: TDD, systematic debugging, planning, verification",
+      "description": "Working methods sized to the task: design, planning, plan execution, test-driven development, debugging, verification, review, and long autonomous runs.",
       "category": "productivity",
       "tags": [
         "workflow",
@@ -93,7 +93,7 @@
     {
       "name": "errata-marketing",
       "source": "./plugins/errata-marketing",
-      "description": "Marketing skills with concrete frameworks: CRO, SEO, copywriting, ads, pricing",
+      "description": "Marketing skills with concrete frameworks and benchmark numbers: SEO, ads, cold email, pricing, offers, churn, and customer research.",
       "category": "marketing",
       "tags": [
         "marketing",
