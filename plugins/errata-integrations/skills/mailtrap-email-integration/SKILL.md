@@ -7,7 +7,7 @@ description: Use when implementing transactional email sending via the Mailtrap 
 
 Mailtrap has two separate sending surfaces:
 
-- **Production**: `https://send.api.mailtrap.io/api/send` — delivers to real recipients; requires a DNS-verified sending domain (SPF, DKIM, DMARC). Sending before verification completes fails silently or lands in spam.
+- **Production**: `https://send.api.mailtrap.io/api/send` — delivers to real recipients; requires a DNS-verified sending domain (SPF, DKIM, DMARC). Sending from an unverified domain is rejected with `401 Unauthorized`.
 - **Sandbox**: `https://sandbox.api.mailtrap.io/api/send/{inbox_id}` — captures emails without delivering them; use for dev/staging so test emails never reach real inboxes.
 
 Authentication is a Bearer token in the `Authorization` header. Tokens are scoped per project; sandbox and production use different tokens — keep them in separate environment variables.
@@ -50,6 +50,6 @@ const MAILTRAP_ENDPOINT = process.env.NODE_ENV === "production"
 | Mistake | Consequence | Fix |
 | --- | --- | --- |
 | Production endpoint in dev/test | Test emails reach real inboxes; spam complaints, leaked test data | Route non-production to the sandbox endpoint |
-| Sending before domain verification | Silent failures or spam-folder placement | Verify SPF/DKIM/DMARC first |
+| Sending before domain verification | `401 Unauthorized` | Verify SPF/DKIM/DMARC first; send only from the verified domain |
 | One token shared across environments | No isolation between sandbox and production | Separate env vars per environment |
 | Assuming success | Users silently never receive password resets etc. | Check response status; log recipient, template, timestamp, response code on failure |

@@ -1,23 +1,23 @@
 ---
 name: kotlin-exposed
-description: Use when building database access with JetBrains Exposed 1.0.0. Covers newSuspendedTransaction, DSL vs DAO styles, upsert/batchInsert, a custom jsonb ColumnType, UUIDTable definitions, HikariCP and Flyway wiring, H2 test setup, and pinned Gradle coordinates.
+description: Use when building database access with JetBrains Exposed 1.x. Covers suspendTransaction, DSL vs DAO styles, upsert/batchInsert, a custom jsonb ColumnType, UUIDTable definitions, HikariCP and Flyway wiring, H2 test setup, and pinned Gradle coordinates.
 ---
 
-# JetBrains Exposed 1.0.0
+# JetBrains Exposed 1.x
 
-Exposed offers two query styles: DSL (SQL-like expressions) and DAO (entity lifecycle). Use DSL for straightforward queries, DAO when you want entity objects with lazy references. In coroutine code, wrap all database work in `newSuspendedTransaction { }`; the block is atomic.
+Exposed offers two query styles: DSL (SQL-like expressions) and DAO (entity lifecycle). Use DSL for straightforward queries, DAO when you want entity objects with lazy references. In coroutine code, wrap all database work in `suspendTransaction { }`; the block is atomic. `newSuspendedTransaction` and `suspendedTransactionAsync` are deprecated. JDBC calls stay blocking and run on the caller's dispatcher, so call from `withContext(Dispatchers.IO) { ... }`.
 
-Note the 1.0.0 query API shape: `Table.selectAll().where { ... }` (the old `Table.select { ... }` overload is gone; `select(columns)` now takes a column list).
+Note the 1.x query API shape: `Table.selectAll().where { ... }` (the old `Table.select { ... }` overload is gone; `select(columns)` now takes a column list).
 
 ## Gradle dependencies
 
 ```kotlin
 dependencies {
-    implementation("org.jetbrains.exposed:exposed-core:1.0.0")
-    implementation("org.jetbrains.exposed:exposed-dao:1.0.0")
-    implementation("org.jetbrains.exposed:exposed-jdbc:1.0.0")
-    implementation("org.jetbrains.exposed:exposed-kotlin-datetime:1.0.0")
-    implementation("org.jetbrains.exposed:exposed-json:1.0.0")
+    implementation("org.jetbrains.exposed:exposed-core:1.6.2")
+    implementation("org.jetbrains.exposed:exposed-dao:1.6.2")
+    implementation("org.jetbrains.exposed:exposed-jdbc:1.6.2")
+    implementation("org.jetbrains.exposed:exposed-kotlin-datetime:1.6.2")
+    implementation("org.jetbrains.exposed:exposed-json:1.6.2")
 
     implementation("org.postgresql:postgresql:42.7.5")
     implementation("com.zaxxer:HikariCP:6.2.1")
@@ -31,6 +31,25 @@ dependencies {
 Flyway 10+ splits Postgres support into `flyway-database-postgresql` — `flyway-core` alone fails at runtime against Postgres.
 
 The postgresql/HikariCP/flyway/h2 pins above were current at writing; bump to current patch/minor versions, the APIs shown do not change across those.
+
+## Imports
+
+1.x packages live under `org.jetbrains.exposed.v1`:
+
+```kotlin
+import org.jetbrains.exposed.v1.core.*                      // Table, ColumnType, eq, like, SortOrder, ReferenceOption
+import org.jetbrains.exposed.v1.core.java.javaUUID          // java.util.UUID columns
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.dao.id.java.UUIDTable
+import org.jetbrains.exposed.v1.dao.java.UUIDEntity
+import org.jetbrains.exposed.v1.dao.java.UUIDEntityClass
+import org.jetbrains.exposed.v1.datetime.*                  // timestampWithTimeZone, CurrentTimestampWithTimeZone
+import org.jetbrains.exposed.v1.jdbc.*                      // Database, selectAll, insert, update, upsert, SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.transactions.suspendTransaction
+```
+
+`uuid()` maps to `kotlin.uuid.Uuid` (pairs with `UuidTable`); with `java.util.UUID` and `UUIDTable`, use `javaUUID()`.
 
 ## HikariCP and Flyway wiring
 
@@ -76,16 +95,16 @@ object UsersTable : UUIDTable("users") {
 }
 
 object OrderItemsTable : UUIDTable("order_items") {
-    val orderId = uuid("order_id").references(OrdersTable.id, onDelete = ReferenceOption.CASCADE)
-    val productId = uuid("product_id")
+    val orderId = javaUUID("order_id").references(OrdersTable.id, onDelete = ReferenceOption.CASCADE)
+    val productId = javaUUID("product_id")
     val quantity = integer("quantity")
     val unitPrice = long("unit_price")
 }
 
 // Composite primary key
 object UserRolesTable : Table("user_roles") {
-    val userId = uuid("user_id").references(UsersTable.id, onDelete = ReferenceOption.CASCADE)
-    val roleId = uuid("role_id").references(RolesTable.id, onDelete = ReferenceOption.CASCADE)
+    val userId = javaUUID("user_id").references(UsersTable.id, onDelete = ReferenceOption.CASCADE)
+    val roleId = javaUUID("role_id").references(RolesTable.id, onDelete = ReferenceOption.CASCADE)
     override val primaryKey = PrimaryKey(userId, roleId)
 }
 ```
@@ -95,7 +114,7 @@ object UserRolesTable : Table("user_roles") {
 ```kotlin
 // Insert returning id
 suspend fun insertUser(name: String, email: String, role: Role): UUID =
-    newSuspendedTransaction {
+    suspendTransaction {
         UsersTable.insertAndGetId {
             it[UsersTable.name] = name
             it[UsersTable.email] = email
@@ -105,7 +124,7 @@ suspend fun insertUser(name: String, email: String, role: Role): UUID =
 
 // Select
 suspend fun findUserById(id: UUID): UserRow? =
-    newSuspendedTransaction {
+    suspendTransaction {
         UsersTable.selectAll()
             .where { UsersTable.id eq id }
             .map { it.toUser() }
@@ -114,7 +133,7 @@ suspend fun findUserById(id: UUID): UserRow? =
 
 // Update / delete return affected row counts
 suspend fun updateUserEmail(id: UUID, newEmail: String): Boolean =
-    newSuspendedTransaction {
+    suspendTransaction {
         UsersTable.update({ UsersTable.id eq id }) {
             it[email] = newEmail
             it[updatedAt] = CurrentTimestampWithTimeZone
@@ -122,7 +141,7 @@ suspend fun updateUserEmail(id: UUID, newEmail: String): Boolean =
     }
 
 suspend fun deleteUser(id: UUID): Boolean =
-    newSuspendedTransaction {
+    suspendTransaction {
         UsersTable.deleteWhere { UsersTable.id eq id } > 0
     }
 
@@ -218,7 +237,7 @@ Operations: `UserEntity.new { ... }`, `UserEntity.findById(id)`, `UserEntity.fin
 
 ```kotlin
 suspend fun updateUser(id: UUID, request: UpdateUserRequest): User? =
-    newSuspendedTransaction {
+    suspendTransaction {
         UserEntity.findById(id)?.apply {
             request.name?.let { name = it }
             updatedAt = OffsetDateTime.now(ZoneOffset.UTC)
@@ -230,18 +249,18 @@ DAO entities and their lazy references are only valid inside the transaction —
 
 ## Transactions
 
-`newSuspendedTransaction` accepts an isolation level and a specific database:
+`suspendTransaction` accepts a database, an isolation level and `readOnly`. It takes no coroutine context; wrap it in `withContext()` to choose one:
 
 ```kotlin
-newSuspendedTransaction(transactionIsolation = Connection.TRANSACTION_SERIALIZABLE) { /* ... */ }
-newSuspendedTransaction(db = database) { /* ... */ }
+suspendTransaction(transactionIsolation = Connection.TRANSACTION_SERIALIZABLE) { /* ... */ }
+withContext(Dispatchers.IO) { suspendTransaction(db = database) { /* ... */ } }
 ```
 
 Passing `db = database` explicitly (e.g. in a repository holding its `Database`) avoids relying on the global default connection — needed when tests and app use different databases.
 
 ## JSONB column type
 
-Custom `ColumnType` for Postgres JSONB with kotlinx.serialization (the JDBC driver returns `PGobject`):
+Custom `ColumnType` for Postgres JSONB with kotlinx.serialization (the JDBC driver returns `PGobject`). `exposed-json` also ships `org.jetbrains.exposed.v1.json.jsonb`; do not import both:
 
 ```kotlin
 inline fun <reified T : Any> Table.jsonb(

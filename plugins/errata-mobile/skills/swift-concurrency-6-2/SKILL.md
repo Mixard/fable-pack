@@ -1,6 +1,6 @@
 ---
 name: swift-concurrency-6-2
-description: Use when writing or migrating Swift 6.2 concurrency code. Covers SE-0461/SE-0466 semantics (async stays on the caller, MainActor default inference), @concurrent offloading, isolated conformances, and Xcode 26 build settings.
+description: Use when writing or migrating Swift 6.2 concurrency code. Covers SE-0461/SE-0466 semantics (async stays on the caller, MainActor default inference), @concurrent offloading, isolated conformances, and Xcode 26/27 build settings (applies to Swift 6.2 through 6.4).
 ---
 
 # Swift 6.2 Approachable Concurrency
@@ -10,7 +10,7 @@ Swift 6.2 changes the default execution model: code is single-threaded by defaul
 - **SE-0461 (NonisolatedNonsendingByDefault)**: nonisolated async functions run on the caller's actor instead of being implicitly offloaded to the concurrent pool.
 - **SE-0466 (MainActor default isolation)**: an opt-in mode where declarations in a module are inferred `@MainActor` unless marked otherwise. Recommended for apps, scripts, and other executable targets.
 
-Both are opt-in build settings; without them, pre-6.2 offloading semantics apply.
+Both are opt-in build settings; without them, pre-6.2 offloading semantics apply. This still holds in Swift 6.3 and 6.4 (Xcode 27), which also add `await` inside `defer` (SE-0493) and `withTaskCancellationShield` (SE-0504) in 6.4.
 
 ## Async stays on the calling actor
 
@@ -114,16 +114,16 @@ processedPhotos[item.id] = await processor.extractSticker(data: data, with: item
 ```
 
 Requirements for `@concurrent`:
-1. The containing type is `nonisolated`
+1. The function itself carries no other isolation (`@concurrent` implies `nonisolated`, also inside an actor or `@MainActor` type; combining it with a global actor or an `isolated` parameter is an error)
 2. The function is `async`
 3. Call sites `await`
 
 Version-specific gotcha: this example is only safe with SE-0461 and SE-0466 enabled — then `extractSticker` stays on the caller's actor and the mutable `cachedStickers` access is serialized. Without those settings the same code has a data race, and the compiler flags it.
 
-## Enabling in Xcode 26 / SPM
+## Enabling in Xcode 26+ / SPM
 
-- Xcode 26: Build Settings > Swift Compiler > Concurrency section — enable Approachable Concurrency features (SE-0461, SE-0466) individually; incremental adoption is the intended path.
-- SPM: enable via the `SwiftSettings` API in `Package.swift` (upcoming feature flags).
+- Xcode 26+: Build Settings > Swift Compiler > Concurrency section. "Approachable Concurrency" (`SWIFT_APPROACHABLE_CONCURRENCY`) enables SE-0461 (`NonisolatedNonsendingByDefault`) together with `InferIsolatedConformances`, `InferSendableFromCaptures`, `DisableOutwardActorInference` and `GlobalActorIsolatedTypesUsability`. SE-0466 is a separate setting, "Default Actor Isolation" (`SWIFT_DEFAULT_ACTOR_ISOLATION` = `MainActor`).
+- SPM: in `Package.swift` `swiftSettings`, use `.enableUpcomingFeature("NonisolatedNonsendingByDefault")` for SE-0461 and `.defaultIsolation(MainActor.self)` for SE-0466.
 - Migration tooling for automatic code changes: swift.org/migration.
 
 ## Notes

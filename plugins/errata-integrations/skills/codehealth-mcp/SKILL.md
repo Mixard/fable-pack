@@ -1,11 +1,11 @@
 ---
 name: codehealth-mcp
-description: Use when gating refactors, commits, or PRs on structural code health via the CodeScene MCP server (@codescene/codehealth-mcp). Covers the MCP config, the four standalone-mode tools, platform-only tools to avoid, and how to interpret 1-10 Code Health scores.
+description: Use when gating refactors, commits, or PRs on structural code health via the CodeScene MCP server (@codescene/codehealth-mcp). Covers the MCP config, the four core standalone-mode tools, platform-only tools to avoid, and how to interpret 1-10 Code Health scores.
 ---
 
 # Code Health MCP (CodeScene)
 
-Structural (design-level) maintainability scoring for files and change sets, complementing lint/style checks. Upstream: codescene-oss/codescene-mcp-server; package `@codescene/codehealth-mcp` (stdio via npx).
+Structural (design-level) maintainability scoring for files and change sets, complementing lint/style checks. Upstream: codescene-oss/codehealth-mcp; package `@codescene/codehealth-mcp` (stdio via npx).
 
 ## Setup
 
@@ -21,9 +21,9 @@ Claude Code (`~/.claude.json` -> `mcpServers`), or the same block in a repo-root
 }
 ```
 
-`CS_ACCESS_TOKEN` is a personal access token (see the upstream repo's `docs/getting-a-personal-access-token.md`). Standalone mode does not require a paid CodeScene platform account for the four tools below. Restart the session and confirm the server is connected before relying on scores.
+`CS_ACCESS_TOKEN` is an access token (see the upstream repo's `docs/authentication.md`); with a CodeScene account you can omit it and use the server's `login` tool (OAuth) instead. Standalone mode does not require a CodeScene platform account for the four tools below, but a valid license (standalone or CodeScene) is needed. Restart the session and confirm the server is connected before relying on scores.
 
-## Standalone tools (the only ones to call)
+## Standalone tools (the ones to call for gating)
 
 | Tool | When to use |
 |------|-------------|

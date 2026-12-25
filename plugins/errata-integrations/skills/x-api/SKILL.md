@@ -1,50 +1,55 @@
 ---
 name: x-api
-description: Use when interacting with the X (Twitter) API programmatically - posting tweets, threads, media, reading timelines, or searching. Covers v2 endpoints, the v1.1 media upload endpoint, OAuth 1.0a vs Bearer token rules, reply/thread payload shapes, rate-limit headers, and error handling.
+description: Use when interacting with the X (Twitter) API programmatically - posting tweets, threads, media, reading timelines, or searching. Covers v2 endpoints including media upload, OAuth 2.0 user context vs Bearer token rules, the OAuth 1.0a retirement, reply restrictions, payload shapes, rate-limit headers, and error handling.
 ---
 
 # X (Twitter) API
 
-Base URL for v2: `https://api.x.com/2`. Media upload still lives on v1.1: `https://upload.twitter.com/1.1/media/upload.json`.
+Base URL for v2: `https://api.x.com/2`. Media upload is v2 too (`/2/media/upload`); the v1.1 `upload.twitter.com/1.1/media/upload.json` endpoints were sunset on 2025-06-09.
 
 Confirm the base domain (`api.x.com` vs `api.twitter.com`) against current docs — it can shift as the post-rebrand migration continues.
 
 ## Authentication
 
-Two schemes; the choice is dictated by the operation, not preference:
+The choice is dictated by the operation, not preference:
 
 - **OAuth 2.0 Bearer token (app-only)** — read-only public data: search, timelines, user lookup.
-- **OAuth 1.0a (user context)** — required for every write: posting tweets, media upload, DMs, account management.
+- **OAuth 2.0 Authorization Code with PKCE (user context)** — every write: posting tweets, media upload, DMs, account management. Scopes for posting with media: `tweet.read tweet.write users.read media`; access tokens last 2 hours, add `offline.access` to get a refresh token.
+- **OAuth 1.0a (user context)** — existing apps only: disabled for newly created apps, retired on 2027-03-31. Stored 1.0a user tokens can be exchanged for OAuth 2.0 tokens without re-consent.
 
 ```bash
 export X_BEARER_TOKEN="..."
-# OAuth 1.0a credentials:
+export X_USER_ACCESS_TOKEN="..."   # OAuth 2.0 user context
+# OAuth 1.0a credentials (existing apps only):
 export X_CONSUMER_KEY="..."
 export X_CONSUMER_SECRET="..."
 export X_ACCESS_TOKEN="..."
 export X_ACCESS_TOKEN_SECRET="..."
 ```
 
-Legacy env names (`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_SECRET`) may exist in older setups; prefer the `X_CONSUMER_*` / `X_ACCESS_TOKEN_SECRET` names for new wiring. Tokens are regenerated at developer.x.com.
+Legacy env names (`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_SECRET`) may exist in older setups; prefer the `X_CONSUMER_*` / `X_ACCESS_TOKEN_SECRET` names for new wiring. Tokens are regenerated at console.x.com.
 
 ```python
 import os
 import requests
-from requests_oauthlib import OAuth1Session
 
 bearer_headers = {"Authorization": f"Bearer {os.environ['X_BEARER_TOKEN']}"}
 
-oauth = OAuth1Session(
-    os.environ["X_CONSUMER_KEY"],
-    client_secret=os.environ["X_CONSUMER_SECRET"],
-    resource_owner_key=os.environ["X_ACCESS_TOKEN"],
-    resource_owner_secret=os.environ["X_ACCESS_TOKEN_SECRET"],
-)
+# `oauth` = user-context session used by all write examples
+oauth = requests.Session()
+oauth.headers["Authorization"] = f"Bearer {os.environ['X_USER_ACCESS_TOKEN']}"
+
+# Existing OAuth 1.0a apps, until 2027-03-31:
+# from requests_oauthlib import OAuth1Session
+# oauth = OAuth1Session(os.environ["X_CONSUMER_KEY"],
+#     client_secret=os.environ["X_CONSUMER_SECRET"],
+#     resource_owner_key=os.environ["X_ACCESS_TOKEN"],
+#     resource_owner_secret=os.environ["X_ACCESS_TOKEN_SECRET"])
 ```
 
 ## Posting
 
-`POST https://api.x.com/2/tweets` (OAuth 1.0a). Success status is **201**; tweet ID at `resp.json()["data"]["id"]`.
+`POST https://api.x.com/2/tweets` (user context). Success status is **201**; tweet ID at `resp.json()["data"]["id"]`.
 
 ```python
 resp = oauth.post("https://api.x.com/2/tweets", json={"text": "Hello"})
@@ -56,6 +61,8 @@ Reply payload shape (also how threads are chained):
 ```json
 {"text": "...", "reply": {"in_reply_to_tweet_id": "<tweet_id>"}}
 ```
+
+On self-serve (non-Enterprise) access, a programmatic reply is permitted only if the original post's author summoned the replying account (@mention or quote of its post). The docs do not state an exemption for replying to your own posts, so verify a thread on the target account before relying on it.
 
 Thread = sequential posts, each replying to the previous ID:
 
@@ -74,14 +81,15 @@ def post_thread(oauth, tweets: list[str]) -> list[str]:
 
 ## Media upload
 
-Two steps: upload via **v1.1**, then reference the media ID in a **v2** post. Use `media_id_string` (not the numeric `media_id` — JSON precision loss).
+Two steps: upload via `POST /2/media/upload`, then reference the returned `data.id` (a string) in the post. The one-shot call is for images (up to 5 MB) and GIFs; video uses `POST /2/media/upload/initialize`, `/{id}/append`, `/{id}/finalize`, then `GET /2/media/upload` while `processing_info` is returned.
 
 ```python
 media_resp = oauth.post(
-    "https://upload.twitter.com/1.1/media/upload.json",
+    "https://api.x.com/2/media/upload",
     files={"media": open("image.png", "rb")},
+    data={"media_category": "tweet_image"},
 )
-media_id = media_resp.json()["media_id_string"]
+media_id = media_resp.json()["data"]["id"]
 
 resp = oauth.post(
     "https://api.x.com/2/tweets",
@@ -129,7 +137,7 @@ Expansion params (`tweet.fields`, `user.fields`) are comma-separated; without th
 
 ## Rate limits
 
-Limits vary by endpoint, auth method, and account tier, and change over time — read them from response headers instead of hardcoding tables:
+Billing is pay-per-use credits (console.x.com), charged per resource read or per write; a post containing a URL costs far more than a plain one. Rate limits vary by endpoint, auth method, and access level, and change over time — read them from response headers instead of hardcoding tables:
 
 - `x-rate-limit-remaining` — requests left in the window
 - `x-rate-limit-reset` — window reset time (Unix timestamp)
@@ -159,4 +167,4 @@ else:
     raise Exception(f"X API error {resp.status_code}: {resp.text}")
 ```
 
-Common cases: 401 = bad/expired credentials or wrong auth scheme for the endpoint (e.g. Bearer on a write); 403 = app permission level (read-only app trying to post) or duplicate content; 429 = rate limit, honor `x-rate-limit-reset`. v2 error bodies carry `title`, `detail`, and `errors[]`.
+Common cases: 401 = bad/expired credentials or wrong auth scheme for the endpoint (e.g. Bearer on a write); 402 = credit balance depleted; 403 = app permission level or missing scope (read-only app trying to post), a disallowed reply, or duplicate content; 429 = rate limit, honor `x-rate-limit-reset`. v2 error bodies carry `title`, `detail`, and `errors[]`.

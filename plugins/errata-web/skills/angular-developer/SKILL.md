@@ -1,6 +1,6 @@
 ---
 name: angular-developer
-description: Use when writing modern Angular (v19-v21+) code - Signal Forms, linkedSignal, resource/httpResource, effect/afterRenderEffect, native CSS animations (animate.enter/leave), Angular Aria headless components, and the Angular CLI MCP server. Covers version-gated APIs and gotchas that changed after Angular 19.
+description: Use when writing modern Angular (v19-v22+) code - Signal Forms, linkedSignal, resource/httpResource, effect/afterRenderEffect, native CSS animations (animate.enter/leave), Angular Aria headless components, and the Angular CLI MCP server. Covers version-gated APIs and gotchas that changed after Angular 19.
 ---
 
 # Modern Angular Patterns
@@ -13,7 +13,7 @@ Prefer `ng add <package>` over `npm install` for Angular libraries (it runs init
 
 - `computed()` - state strictly derived from other state, never manually set.
 - `linkedSignal()` - derived default that the user can still override with `.set()`/`.update()`; resets when the source changes. Object form `{ source, computation }` receives `previous` to preserve a still-valid selection. See [linked-signal.md](references/linked-signal.md).
-- `resource()` / `httpResource()` - async data as signals (experimental). `params` + async `loader({ params, abortSignal })`; always pass `abortSignal` to fetch. Status signals: `value()`, `hasValue()`, `isLoading()`, `error()`, `status()` (`'idle' | 'loading' | 'resolved' | 'error' | 'reloading' | 'local'`). Prefer `httpResource` when using HttpClient (keeps interceptors). See [resource.md](references/resource.md).
+- `resource()` / `httpResource()` - async data as signals (stable since v22; experimental in earlier versions). `params` + async `loader({ params, abortSignal })`; always pass `abortSignal` to fetch. Status signals: `value()`, `hasValue()`, `isLoading()`, `error()`, `status()` (`'idle' | 'loading' | 'resolved' | 'error' | 'reloading' | 'local'`). Prefer `httpResource` when using HttpClient (keeps interceptors). See [resource.md](references/resource.md).
 - `effect()` - only for syncing signals to imperative non-signal APIs (analytics, localStorage, canvas). Never propagate signal state inside an effect - use `computed`/`linkedSignal`.
 - `afterRenderEffect()` - DOM read/write after render, with ordered phases `earlyRead` -> `write` -> `mixedReadWrite` -> `read`; never read in `write` or write in `read`; client-only (skipped in SSR). See [effects.md](references/effects.md).
 
@@ -25,7 +25,7 @@ Critical Signal Forms rules:
 - Never use `null`/`undefined` as initial field values - use `''`, `0`, `[]`.
 - Field state flags require calling the field first: `form.field().valid()`, not `form.field.valid()`.
 - Do not set `min`, `max`, `value`, `disabled`, `readonly` as HTML attributes on `[formField]` inputs - define them as schema rules.
-- `when` conditions are only available for `required()`, not other validators.
+- `when` conditions: Angular 22 accepts them on `required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `email`; in 21 only `required()` has them.
 
 ## Accessibility: Angular Aria
 
@@ -37,7 +37,7 @@ Angular v20.2+: prefer native CSS with `animate.enter` / `animate.leave` binding
 
 ## Angular CLI MCP Server
 
-The CLI ships an MCP server: `npx @angular/cli mcp`. Default tools: `ai_tutor`, `find_examples`, `get_best_practices`, `list_projects`, `onpush_zoneless_migration`, `search_documentation`. Experimental tools (enable with `-E`): `build`, `devserver.start/stop/wait_for_build`, `e2e`, `modernize`, `test`. Flags: `--read-only`, `--local-only`. Per-IDE config blocks in [mcp.md](references/mcp.md).
+The CLI ships an MCP server: `npx @angular/cli mcp`. Default tools (CLI 22): `ai_tutor`, `get_best_practices`, `list_projects`, `onpush_zoneless_migration`, `search_documentation`, `run_target` (build, test, lint, e2e, deploy), `devserver_start/stop/wait_for_build`. Flags: `--read-only`, `--local-only`. Per-IDE config blocks in [mcp.md](references/mcp.md).
 
 ## Anti-Patterns
 

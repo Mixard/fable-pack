@@ -17,7 +17,7 @@ On-device language coverage for Russian and especially Ukrainian is the crux of 
 | Language | Duration | Priority | Recommended path |
 |---|---|---|---|
 | Russian | < 60s | Free / private / offline | iOS: on-device `SpeechTranscriber` (iOS 26+) or `SFSpeechRecognizer` with `requiresOnDeviceRecognition`. Android: on-device `SpeechRecognizer` if `checkRecognitionSupport()` reports it installed. |
-| Ukrainian | any | any | **Default to cloud (Gemini).** No confirmed on-device locale support found on either platform as of 2026-09-01 (see Unverified). Check the runtime capability API first and fall back to cloud when it's absent — don't hardcode "unsupported." |
+| Ukrainian | any | any | **Default to cloud (Gemini).** No confirmed on-device locale support found on either platform as of 2026-12-25 (see Unverified). Check the runtime capability API first and fall back to cloud when it's absent — don't hardcode "unsupported." |
 | Either | > 60s | any | Cloud, or iOS `SpeechTranscriber` (no documented cap), or Android `EXTRA_SEGMENTED_SESSION`. **Never** legacy `SFSpeechRecognizer` server mode — hard ~60s cutoff, see below. |
 | Either | any | Lowest cost, high volume | Gemini `gemini-2.5-flash-lite` / `gemini-3.5-flash-lite` — about $0.0006 per 60-second clip (see Cost table). Cheaper than the engineering cost of an on-device fallback path at low-to-medium volume. |
 | Either | any | Guaranteed coverage, minimal capability-check code | Cloud (Gemini/OpenAI/ElevenLabs) — skips the on-device locale gamble entirely; multilingual by design. |
@@ -25,9 +25,9 @@ On-device language coverage for Russian and especially Ukrainian is the crux of 
 
 ## Expo layer
 
-`expo-speech-recognition` (npm, MIT, maintainer `jamsch`, current `57.0.0`, published 2026-08-30 per
-the npm registry's raw `time` field — targets Expo SDK 57 / RN 0.86 — older projects pin `@sdk-54` or
-`@sdk-53`) wraps `SFSpeechRecognizer`/`SpeechAnalyzer` on iOS and `SpeechRecognizer`/`RecognizerIntent`
+`expo-speech-recognition` (npm, MIT, maintainer `jamsch`, current `58.2.0`, published 2026-12-06 per
+the npm registry's raw `time` field — targets Expo SDK 58 / RN 0.88 — older projects pin `^57.0.0`,
+`^56.0.0`, `@sdk-54` or `@sdk-53`) wraps `SFSpeechRecognizer`/`SpeechAnalyzer` on iOS and `SpeechRecognizer`/`RecognizerIntent`
 on Android behind one JS API. The config plugin's exact injections (from `app.plugin.js` at the repo
 root): iOS `NSSpeechRecognitionUsageDescription` + `NSMicrophoneUsageDescription`; Android
 `RECORD_AUDIO` permission plus a `<queries>` block (default package
@@ -70,7 +70,7 @@ Android's `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MICROPHONE` + `POST_NOTIFIC
 | `SpeechTranscriber` network path | None — on-device only, by design (privacy) | 2026-09-01 |
 | `SpeechTranscriber` duration cap | None documented (contrast with the 60s SFSpeechRecognizer cap) | 2026-09-01 |
 | `SpeechTranscriber` supported locales | **Not published as a static list anywhere** — `supportedLocales`/`installedLocales` are runtime-only properties. Best dated secondary evidence (a 2025-07 blog, WWDC25-beta era): `ru_RU` present, `uk_UA` absent from a 41-locale list. Treat as unconfirmed for today; call `SpeechTranscriber.supportedLocales` at runtime. | secondary, dated |
-| iOS 27 | Exists — in developer/public beta (beta 8 / public beta 6 as of 2026-08-31, no stable/GA row published yet in Wikipedia's version-history table). Wikipedia's infobox says GA "September 2026" but its own lead sentence says only "late 2026" — treat the date as unresolved, not settled. No Speech-framework changes found in that source. | secondary |
+| iOS 27 | Released September 2026. Speech framework additions: `AssetInputSequenceProvider` / `CaptureInputSequenceProvider` (feed the analyzer from a file, asset or microphone) and `AnalyzerInputConverter` | 2026-12-25 |
 
 Language models download via `AssetInventory`:
 
@@ -120,7 +120,7 @@ sub-pages were not individually audited; re-check before relying on that absence
 Formats: WAV, MP3, AIFF, AAC, OGG, FLAC, Opus, WebM (non-exhaustive — the live page also lists MPEG,
 M4A, L16, ALAW, MULAW). Max **9.5 hours of audio per prompt**.
 Token rate for batch transcription (record-then-send, as opposed to the streaming Live API): **32
-tokens/second of audio** (60s = 1,920 tokens). As of 2026-09-01 the audio docs page's own code samples
+tokens/second of audio** (60s = 1,920 tokens). As of 2026-12-25 the audio docs page's own code samples
 use a newer "Interactions API" (`client.interactions.create`) with zero occurrences of `generateContent`
 — verify the current method name in the SDK/reference before hardcoding either one. This is *not* the
 same number used elsewhere on the pricing page for the Transcribe/Live-Translate/TTS model family (25
@@ -128,23 +128,29 @@ tokens/second, appearing on both real-time and audio-output line items) — don'
 reading the pricing page. Inline base64 audio works up to **20MB total request size**; use the Files
 API above that.
 
-Gemini model names churn fast — as of 2026-09-01 at least five bare Flash generations coexist on the
-live pricing page (2.5, 3, 3.5, 3.6, 3.7); 3.1 has no bare "-flash" tier, only
-"-flash-lite"/"-flash-live-preview"/"-flash-image"/"-flash-tts-preview" variants. Verify against the
-live pricing page before hardcoding an ID. Cheapest confirmed audio-**input** models today:
+Gemini model names churn fast — as of 2026-12-25 `gemini-2.0-flash*` is shut down (2026-06-01), and
+`gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-3.5-flash` and `gemini-3.7-flash` requests are
+auto-routed to other models (`3.5-flash-lite`, `3.8-flash`, `3.6-flash`, `3.8-flash`);
+`gemini-3.1-flash-lite` shuts down 2027-05-07. `gemini-2.5-flash-lite` is not deprecated. Check the
+[deprecations page](https://ai.google.dev/gemini-api/docs/deprecations) and the live pricing page
+before hardcoding an ID. A dedicated transcription model, `gemini-transcribe-1` (replaces
+`gemini-3.5-transcribe`), costs $0.0019/min audio input plus $0.0013/min text output. Cheapest
+confirmed general-purpose audio-**input** models today:
 `gemini-2.5-flash-lite` and `gemini-3.5-flash-lite`, tied at $0.30 per 1M tokens for input — but their
 **output** pricing is not tied ($0.40/1M vs $2.50/1M, 6.25x apart), so for a clip with a non-trivial
 transcript `gemini-3.5-flash-lite` costs meaningfully more overall. The cost table below counts input
 tokens only.
 
-### Cost table (60-second mono clip, verified 2026-09-01)
+### Cost table (60-second mono clip, verified 2026-12-25)
 
 | Service | Model | Rate | Cost per 60s clip |
 |---|---|---|---|
 | Gemini | `gemini-2.5-flash-lite` / `gemini-3.5-flash-lite` | $0.30 / 1M tokens, 32 tok/s | **~$0.0006** |
-| OpenAI | `gpt-4o-mini-transcribe` | $0.003 / minute | **$0.003** |
-| OpenAI | `gpt-4o-transcribe` / `Whisper` | $0.006 / minute | **$0.006** |
-| ElevenLabs | Scribe (pay-as-you-go overage) | $0.22/hour "Extra hour, API" — uniform across Free/Starter/Creator/Pro; a separate on-page FAQ instead quotes a blended "starting from $0.40/hour" headline figure | **~$0.004–$0.007** |
+| Gemini | `gemini-transcribe-1` | $0.0019 / min input + $0.0013 / min output (estimate) | **~$0.0032** |
+| OpenAI | `gpt-transcribe` (use this) | $0.0045 / minute | **$0.0045** |
+| OpenAI | `gpt-4o-mini-transcribe` (deprecated, shuts down 2027-02-26) | $0.003 / minute | **$0.003** |
+| OpenAI | `gpt-4o-transcribe` / `whisper-1` (deprecated, shuts down 2027-02-26) | $0.006 / minute | **$0.006** |
+| ElevenLabs | Scribe v2 / v3 (batch) | $0.20/hour on the API pricing page (realtime variants $0.22/hour) | **~$0.0033** |
 
 Note: Gemini's separate async Batch API prices this same audio input at $0.15/1M (half of Standard) —
 a different "batch" than this skill's record-then-send usage above; don't confuse the two when reading
@@ -152,7 +158,8 @@ the pricing page. Whisper is hidden behind an "All models" toggle on the live Op
 default (present in the page's data, just not shown without expanding) — don't confuse it with the
 separate, non-hidden "gpt-realtime-whisper" model, a live/realtime product priced at $0.017/minute.
 
-(`platform.openai.com/docs/pricing` now 301-redirects to `developers.openai.com/api/docs/pricing`.)
+OpenAI announced the deprecation on 2026-08-26; replacements are `gpt-transcribe` (files) and
+`gpt-live-transcribe` (live). (`platform.openai.com/docs/pricing` now 301-redirects to `developers.openai.com/api/docs/pricing`.)
 
 ## Gotchas
 
@@ -169,7 +176,7 @@ separate, non-hidden "gpt-realtime-whisper" model, a live/realtime product price
   different billing — check which endpoint a quoted price actually applies to.
 - `expo-speech-recognition`'s config plugin injects its exact keys from `app.plugin.js`, not spelled
   out in the README's own prose — the OS-required permission keys apply either way, plugin or not.
-- iOS 27 and Android 17 both already exist as of this skill's research date (2026-09-01) — don't
+- iOS 27 and Android 17 are both released as of 2026-12-25 — don't
   assume "next major version, future/unreleased" when reasoning about either platform this year.
 
 ## Unverified
@@ -197,8 +204,11 @@ separate, non-hidden "gpt-realtime-whisper" model, a live/realtime product price
 - https://developer.android.com/about/versions/17
 - https://ai.google.dev/gemini-api/docs/audio
 - https://ai.google.dev/gemini-api/docs/pricing
+- https://ai.google.dev/gemini-api/docs/deprecations
+- https://developers.openai.com/api/docs/deprecations
+- https://developer.apple.com/documentation/updates/speech
 - https://developers.openai.com/api/docs/pricing
 - https://elevenlabs.io/speech-to-text
-- https://en.wikipedia.org/wiki/IOS_27 (secondary)
+- https://elevenlabs.io/pricing/api
 - https://en.wikipedia.org/wiki/Android_17 (secondary)
 - https://antongubarenko.substack.com/p/ios-26-speechanalyzer-guide (secondary, dated 2025-07-28)

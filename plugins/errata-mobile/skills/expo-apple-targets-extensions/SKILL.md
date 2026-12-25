@@ -39,12 +39,12 @@ npx expo prebuild -p ios --clean  # generates ios/, links targets/<name>/ into X
 ```
 Target source lives in `targets/<name>/` (version-controlled) and is **linked**, not copied, into the generated `ios/` project — pure Swift-file edits need no prebuild. `--clean` is required after: initial target creation, any `expo-target.config.js` change (icon/colors/entitlements/bundle id/frameworks), any `app.json` plugin-config change, or adding/removing targets.
 
-**Known open bugs in non-`--clean` incremental prebuild (as of 2026-09-01, unaddressed):**
+**Known open bugs in non-`--clean` incremental prebuild (as of 2026-12-25, unaddressed):**
 - Issue #201: updating an *existing* target via plain `expo prebuild` (no `--clean`) can throw `TypeError: ... Cannot read properties of undefined (reading 'removeFromProject')` and fail outright; a clean prebuild succeeds. Filed 2026-06-09.
 - Issue #202: `app-intent` targets specifically get duplicated on every non-clean prebuild (ExtensionKit product-type matching bug — `isNativeTargetOfType` never matches them, so a fresh duplicate target is created each run). Filed 2026-07-12.
 - Issue #155: an Xcode 15+/16 `PBXFileSystemSynchronizedRootGroup` bug can break `prebuild --clean`/`pod install` outright; workaround is to remove the plugin from `app.json`, prebuild once, then re-add it.
 Practical rule: prefer `--clean` whenever a target's config changed, not only for the cases the README lists as mandatory — incremental prebuild is reliable for pure code edits inside an already-generated target, less so for anything touching the target's Xcode-level definition.
-- Issue #144 (SDK 52->54) and #196 (SDK 56, min iOS raised to 16.4 vs this plugin's 15.1/18.0 default) show each new Expo SDK major has required plugin-side fixes rather than being automatically compatible — check open issues before upgrading Expo SDK on a project using this plugin.
+- Issue #144 (SDK 52->54) and #196 (SDK 56, min iOS raised to 16.4 vs this plugin's 15.1/18.0 default), both still open on 2026-12-25 (current Expo SDK is 58, and no plugin release since 5.0.0), show each new Expo SDK major has required plugin-side fixes rather than being automatically compatible — check open issues before upgrading Expo SDK on a project using this plugin.
 
 ## App Groups (both sides)
 
@@ -110,9 +110,9 @@ Confidence check: the plugin's own README hedges this ("theoretically handled en
 - **Non-clean prebuild after an existing target changes** can crash or duplicate targets (see Build workflow bugs above) — this is a materially bigger risk than "just re-run prebuild," despite the README's framing of non-clean prebuild as generally safe.
 - **`UserDefaults` suite/App-Group string typos are silent** — a mismatched string creates a separate, unshared defaults store with no error.
 
-## iOS 26 / Xcode 26 status (as of 2026-09-01)
+## iOS 26 / iOS 27 status (as of 2026-12-25)
 
-Current shipping: iOS/iPadOS 26.6.1 (2026-08-17), Xcode 26.6. iOS 27 is in public beta (Beta 8 as of late August 2026), not GA — no confirmed primary-source GA date. **Nothing extension-specific changed for Share or Custom Keyboard extensions in iOS 26 / Xcode 26**: `NSExtensionContext`, `UIInputViewController`, the App Groups entitlement, and `UserDefaults` suite-sharing all show no iOS-26-dated members; release-note keyword sweeps (iOS 26.0/26.6, Xcode 26.0/26.6) found nothing for "extension," "keyboard," "share," "App Group," or "entitlement." Apple's current Share Extension overview still links to the archived (2017) programming guide, while Custom Keyboard links to a current, maintained guide — Share Extensions specifically have had no documentation refresh. The one iOS-26-era addition touching extension UI generally is `UIDesignRequiresCompatibility` (Info.plist Bool, opt out of automatic Liquid Glass styling; Apple states it stops working once building against the iOS 27 SDK) — a per-bundle key, so it would need setting in the extension's own Info.plist, though Apple's docs don't call out extensions specifically.
+Current shipping: iOS/iPadOS 27.3.1 (2026-12-21), Xcode 27.3; App Store uploads require the iOS 27 SDK from April 2027. Expo SDK 58 (RN 0.88) is built for iOS 27. The iOS 27 release notes show no Share or Custom Keyboard extension API changes. **Nothing extension-specific changed for Share or Custom Keyboard extensions in iOS 26 / Xcode 26**: `NSExtensionContext`, `UIInputViewController`, the App Groups entitlement, and `UserDefaults` suite-sharing all show no iOS-26-dated members; release-note keyword sweeps (iOS 26.0/26.6, Xcode 26.0/26.6) found nothing for "extension," "keyboard," "share," "App Group," or "entitlement." Apple's current Share Extension overview still links to the archived (2017) programming guide, while Custom Keyboard links to a current, maintained guide — Share Extensions specifically have had no documentation refresh. The one iOS-26-era addition touching extension UI generally is `UIDesignRequiresCompatibility` (Info.plist Bool, opt out of automatic Liquid Glass styling; ignored when building for iOS 27 or later) — a per-bundle key, so it would need setting in the extension's own Info.plist, though Apple's docs don't call out extensions specifically.
 
 ## Unverified (searched, not confirmed on any primary source — do not present as fact)
 
@@ -120,7 +120,7 @@ Current shipping: iOS/iPadOS 26.6.1 (2026-08-17), Xcode 26.6. iOS 27 is in publi
 - Any Apple sample code, guide, or WWDC session describing/endorsing the `UIResponder.next`-walk technique for opening a host app from a share or keyboard extension.
 - Any Apple documentation or sample code pairing a Share Extension or Keyboard Extension with SwiftUI/`UIHostingController` specifically (generically supported, never shown for these two extension types).
 - Whether keyboard-extension microphone/dictation access is possible under any special condition (MDM, entitlement, etc.) — current docs state the restriction with no listed exceptions, but also don't explicitly rule out every possible case.
-- A primary-source iOS 27 GA date.
+- Whether `@bacons/apple-targets` 5.0.0 works unchanged with Expo SDK 58 / Xcode 27.
 - Why `peerDependencies.expo` (`>=52`) and the plugin README's prose minimum ("+53") disagree.
 
 ## Sources

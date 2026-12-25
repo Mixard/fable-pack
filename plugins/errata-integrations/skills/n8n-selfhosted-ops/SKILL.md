@@ -9,12 +9,18 @@ Verified on n8n 2.8 (global npm install, systemd service, sqlite backend). The f
 below are the ones models reliably get wrong: they assume the REST API is the only
 import path, that .env files load automatically, and that sendAndWait works.
 
+n8n 3.0 (stable since 2026-11-26) requires Docker: npm installs are no longer supported and no runnable 3.x
+package is published to npm. Everything below applies to 2.x npm installs.
+
 ## Workflow import without an API key
 
 `n8n import:workflow --input=/path/to/workflow.json` writes directly into the sqlite
 DB, bypassing the REST API entirely - no API key, no running UI session needed.
 Safe to run repeatedly: the command also applies pending DB migrations on start.
-Success output: `Successfully imported N workflow(s).`
+Success output: `Successfully imported 1 workflow.` / `Successfully imported N workflows.`
+
+On 2.x, import deactivates every imported workflow, including ones that were active; publish again with
+`n8n publish:workflow --id=<ID>`. A running instance may need a restart to apply the change.
 
 - List workflows and recover IDs: `n8n list:workflow` (returns `ID|Name` rows).
 - Gotcha: running import via `sudo -u OTHER_USER` fails with `EACCES` when the JSON
@@ -23,13 +29,15 @@ Success output: `Successfully imported N workflow(s).`
 ## Env vars in workflow expressions
 
 n8n does NOT read a project `.env` automatically. For `{{$env.FOO}}` to resolve,
-the variable must be in the service environment. With systemd:
+the variable must be in the service environment, and since 2.0 env access from expressions and
+the Code node is blocked unless `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`. With systemd:
 
 ```
 sudo systemctl edit n8n
 # add:
 [Service]
 EnvironmentFile=/path/to/.env
+Environment=N8N_BLOCK_ENV_ACCESS_IN_NODE=false
 # then:
 systemctl daemon-reload && systemctl restart n8n
 ```
@@ -47,7 +55,8 @@ source need manual creation (Settings > Credentials > New).
 
 ## Webhook URLs
 
-Public format: `{N8N_WEBHOOK_URL}/webhook/{path}` with `path` from the Webhook node.
+Public format: `{WEBHOOK_URL}/webhook/{path}` with `path` from the Webhook node. Behind a proxy set
+`WEBHOOK_URL`; from n8n 2.35 it is deprecated in favor of `N8N_WEBHOOK_URL` (available from 2.30).
 Meta, Google Business Profile, and Telegram all reject plain HTTP callbacks -
 a reverse proxy with TLS (or n8n's built-in SSL config) is a hard prerequisite.
 

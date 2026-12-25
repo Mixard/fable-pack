@@ -24,13 +24,13 @@ Reference: https://nextjs.org/docs/app/getting-started/proxy
 
 From Next.js 16, `next dev` runs Turbopack (incremental Rust bundler) by default:
 
-- **Filesystem caching**: restarts reuse previous work (typically under `.next`); large projects see roughly 5-14x faster restarts. No extra config needed.
+- **Filesystem caching**: restarts reuse previous work (typically under `.next`); large projects see roughly 5-14x faster restarts. No extra config needed; from 16.3 `next build` caches by default too.
 - **Fallback to webpack**: only if you hit a Turbopack bug or depend on a webpack-only dev plugin. Disable with `--webpack`.
 - **Production**: Next.js 16 also defaults `next build` to Turbopack (Turbopack production builds reached stable in this line); pass `--webpack` to opt back into a webpack production build.
 
 ## Bundle analysis
 
-Next.js 16.1+ ships an experimental Bundle Analyzer for inspecting output size and finding heavy dependencies; it is enabled via config/experimental flag (version-dependent).
+The Turbopack Bundle Analyzer (16.1+) is a CLI command, not a config flag: `npx next analyze` (16.4+; named `next experimental-analyze` before that). It serves an interactive report on port 4000 without producing a build; `--output` writes it to `.next/diagnostics/analyze` instead. Webpack builds use the `@next/bundle-analyzer` plugin.
 
 ## Practical notes
 

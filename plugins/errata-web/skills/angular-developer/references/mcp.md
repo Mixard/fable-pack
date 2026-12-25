@@ -6,28 +6,19 @@ The Angular CLI includes a Model Context Protocol (MCP) server that enables AI a
 
 When the MCP server is enabled, AI agents have access to the following tools:
 
-| Name                        | Description                                                                                               |
-| :-------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| `ai_tutor`                  | Launches an interactive AI-powered Angular tutor.                                                         |
-| `find_examples`             | Finds authoritative, best-practice code examples for modern Angular features.                             |
-| `get_best_practices`        | Retrieves the Angular Best Practices Guide (crucial for standalone components, typed forms, etc.).        |
-| `list_projects`             | Lists all applications and libraries in the workspace by reading `angular.json`.                          |
+| Name                        | Description |
+| :-------------------------- | :---------- |
+| `ai_tutor`                  | Launches an interactive AI-powered Angular tutor. |
+| `devserver_start`           | Asynchronously starts a dev server (`ng serve`). Returns immediately. |
+| `devserver_stop`            | Stops the dev server. |
+| `devserver_wait_for_build`  | Returns the logs of the most recent build in a running dev server. |
+| `get_best_practices`        | Retrieves the Angular Best Practices Guide (crucial for standalone components, typed forms, etc.). |
+| `list_projects`             | Lists all applications and libraries in the workspace by reading `angular.json`. |
 | `onpush_zoneless_migration` | Analyzes code and provides a plan to migrate it to `OnPush` change detection (prerequisite for zoneless). |
-| `search_documentation`      | Searches the official documentation at `https://angular.dev`.                                             |
+| `run_target`                | Executes a configured target (e.g., build, test, lint, e2e, deploy). |
+| `search_documentation`      | Searches the official documentation at `https://angular.dev`. |
 
-## Experimental Tools
-
-Some tools must be enabled explicitly using the `--experimental-tool` (or `-E`) flag.
-
-| Name                       | Description                                                              |
-| :------------------------- | :----------------------------------------------------------------------- |
-| `build`                    | Performs a one-off build using `ng build`.                               |
-| `devserver.start`          | Asynchronously starts a dev server (`ng serve`). Returns immediately.    |
-| `devserver.stop`           | Stops the dev server.                                                    |
-| `devserver.wait_for_build` | Returns the logs of the most recent build in a running dev server.       |
-| `e2e`                      | Executes end-to-end tests.                                               |
-| `modernize`                | Performs code migrations to align with latest best practices and syntax. |
-| `test`                     | Runs the project's unit tests.                                           |
+Angular CLI 22 has no experimental tools: the former `build`, `e2e`, `modernize`, `test` tools are gone (use `run_target` or `ng generate`), and `devserver.*` is now `devserver_*`. Older CLI versions gate these behind `--experimental-tool` (`-E`).
 
 ## Configuration
 
@@ -99,10 +90,10 @@ You can pass arguments to the MCP server in the `args` array of your configurati
 
 - `--read-only`: Only registers tools that do not modify the project.
 - `--local-only`: Only registers tools that do not require an internet connection.
-- `--experimental-tool` (`-E`): Enables specific experimental tools (e.g., `-E build`, `-E devserver`).
+- `--root <path>`: Allowed root directory for filesystem access and workspace discovery (repeatable).
 
-Example for read-only mode with experimental tools enabled:
+Example for read-only mode:
 
 ```json
-"args": ["-y", "@angular/cli", "mcp", "--read-only", "-E", "build", "-E", "modernize"]
+"args": ["-y", "@angular/cli", "mcp", "--read-only"]
 ```

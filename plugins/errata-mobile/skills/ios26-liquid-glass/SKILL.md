@@ -7,6 +7,11 @@ description: Use when implementing the iOS 26 Liquid Glass material in SwiftUI, 
 
 Liquid Glass is the iOS 26 dynamic material: it blurs content behind it, reflects surrounding color and light, and can react to touch and pointer interaction. APIs exist for SwiftUI, UIKit, and WidgetKit.
 
+## Building with the iOS 27 SDK
+
+- The `UIDesignRequiresCompatibility` Info.plist opt-out is ignored when you build for iOS/iPadOS/macOS/tvOS 27 or later, so Liquid Glass styling of standard components can no longer be deferred. It still applies to 26-SDK builds, but App Store uploads require the 27 SDK from April 2027.
+- UIKit apps built with the 27 SDK must adopt the scene-based life cycle or they fail to launch.
+
 ## SwiftUI
 
 ### glassEffect
@@ -198,7 +203,7 @@ Images in accented mode:
 
 ```swift
 Image("myImage")
-    .widgetAccentedRenderingMode(.monochrome)
+    .widgetAccentedRenderingMode(.desaturated)  // .accented, .accentedDesaturated, .desaturated, .fullColor
 ```
 
 Container background:

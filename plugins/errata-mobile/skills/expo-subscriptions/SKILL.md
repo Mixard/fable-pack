@@ -11,11 +11,11 @@ RevenueCat publishes its own official Claude Code skill pack (`RevenueCat/ai-too
 
 | Dimension | RevenueCat (`react-native-purchases`) | Direct (`expo-iap` / `react-native-iap`) |
 |---|---|---|
-| Expo setup | `expo-dev-client` + `react-native-purchases`(+`-ui`); no config plugin; previews via a JS-mocked "Preview API Mode" in Expo Go, real purchases need a dev build | `expo-iap` is an Expo Module (native module — Expo Go compatibility not documented by the maintainers as of this research, presumed to need a dev build like other native Expo Modules); `react-native-iap` explicitly does **not** run in Expo Go **or** an Expo dev client — use `expo-iap` for any Expo project |
+| Expo setup | `expo-dev-client` + `react-native-purchases`(+`-ui`); no config plugin; in Expo Go the SDK switches to a JS "Browser Mode" (Test Store API key only; `-ui` shows placeholders in "Preview API Mode"), real purchases need a dev build | `expo-iap` is an Expo Module (native module — Expo Go compatibility not documented by the maintainers as of this research, presumed to need a dev build like other native Expo Modules); `react-native-iap` explicitly does **not** run in Expo Go **or** an Expo dev client — use `expo-iap` for any Expo project |
 | Cross-platform entitlements | Built-in Offerings → Packages → StoreProduct, and CustomerInfo → EntitlementInfo, synced across iOS/Android/Amazon/Galaxy/Web | None provided — raw per-store products; you design the entitlement layer |
 | Server-side verification | RevenueCat's backend verifies receipts/tokens and pushes you `CustomerInfo`/webhooks | You verify JWS (Apple) and tokens (Google) yourself — see below |
 | Extra storefronts | Amazon Appstore, Samsung Galaxy Store, Web via Stripe (RevenueCat Billing) | Apple + Google core; `expo-iap` adds optional Meta Horizon/Fire OS/Vega OS/Onside plugins |
-| Current version (2026-09) | v10 (10.8.1, ~weekly releases) | `expo-iap` 5.5.0 / `react-native-iap` 16.5.0 — both moved into the `hyodotdev/openiap` monorepo (old repos archived 2026-08-04, not abandoned), StoreKit 2 + Play Billing 9.1.0 |
+| Current version (2026-12-25) | v12 (12.5.1): RN 0.88+ / Expo SDK 58+, iOS via Swift Package Manager only (Expo SPM support is preview). v11 (RN 0.80+ / Expo 54+, Play Billing 9.1.0) is the line for CocoaPods builds | `expo-iap` 6.8.1 / `react-native-iap` 17.7.1 — both in the `hyodotdev/openiap` monorepo (old repos archived 2026-08-04, not abandoned), StoreKit 2 + Play Billing 9.1.0 |
 | Pick this when | You want paywalls/experiments/a dashboard and don't want to run your own entitlement server | You want minimal third-party dependency in the purchase path, or need a StoreKit 2/Billing feature RevenueCat hasn't wrapped yet |
 
 ## RevenueCat on Expo — exact shapes
@@ -61,13 +61,13 @@ A sandbox subscription auto-renews up to 12 times, then stops on the 13th attemp
 
 ## Google — Play Billing Library / Play Developer API
 
-Version enforcement (2-year cycle per version; deadlines confirmed live 2026-09-01, the day after v7's deadline hit):
+Version enforcement (2-year cycle per version; deadlines confirmed live 2026-12-25):
 
 | Version | New app/update deadline | Extension deadline |
 |---|---|---|
-| 7 | 2026-08-31 (in force now) | 2026-11-01 |
+| 7 | 2026-08-31 (in force) | 2026-11-01 (ended) |
 | 8 (current floor) | 2027-08-31 | 2027-11-01 |
-| 9 (latest, 9.1.0) | 2028-08-31 | 2028-11-01 |
+| 9 (latest, 9.2.1) | 2028-08-31 | 2028-11-01 |
 
 Breaking changes landed in Billing Library 8.0.0 (2025-06-30): `SkuDetails`/`querySkuDetailsAsync()` **removed** (use `ProductDetails`/`queryProductDetailsAsync()`); the no-arg `enablePendingPurchases()` overload **removed** — you must now pass `PendingPurchasesParams` explicitly, and calling it remains mandatory, not automatic; the `queryPurchasesAsync(String skuType, listener)` overload removed; `queryPurchaseHistory()` removed; "in-app items" renamed "one-time products." In 9.0.0, a blocked Play Store app now returns `BILLING_UNAVAILABLE` instead of `ERROR`.
 
@@ -98,7 +98,9 @@ Free tier needs no special API: gate features on entitlement absence (`entitleme
 | 2025-12-11 | 9th Circuit rejects both Apple's flat 27% and the district court's $0 commission on US external-link purchases; remands for a "reasonable, non-prohibitive" figure |
 | 2026-06-30 | Supreme Court grants cert on Apple's contempt-finding appeal; argued in the term starting Oct 2026 — no ruling expected in 2026 |
 | 2026-09-01 | Underlying injunction still in force: Apple's own Guideline 3.1.1(a) confirms no entitlement is needed for external purchase links/buttons on the **US** storefront; **the commission Apple may charge on those purchases is unsettled** — do not hardcode a rate |
-| ongoing | Google Play **User Choice Billing**: 4-percentage-point service-fee reduction in most eligible regions, 35+ countries, category rules vary by region (any category in EEA and Japan; non-gaming elsewhere, with gaming carve-ins for South Korea/India/US; US fee reduction varies by program rather than a flat 4 points) |
+| 2026-06-30 | Google Play new fee structure live in US, EEA, UK (AU/JP 2026-09-30, KR/TR/ZA 2026-12-31, rest of world 2027-09-30): service fee split from a 5% Play Billing fee; auto-renewing subscriptions 10% service fee. Alternative/expanded billing and external links have their own rate card |
+| 2026-10-01 | US external content links and alternative billing programs on Play: report transactions and pay service fees (external-link download reporting and fees deferred to 2027-02-01) |
+| outside launched regions | Google Play **User Choice Billing**: standard service fee reduced by 4 points in most eligible cases |
 
 Apple requires, on every storefront: a restore mechanism (Guideline 3.1.1) and clear subscription-terms disclosure (Guideline 3.1.2(c) → Developer Program License Agreement Schedule 2). No equivalent numbered Google Play guideline was found in this research, but on both platforms subscriptions remain manageable via the platform's own account settings regardless of in-app UI.
 
@@ -106,6 +108,7 @@ Apple requires, on every storefront: a restore mechanism (Guideline 3.1.1) and c
 
 - `Purchases.purchasePackage(pkg)` is a **positional** call in the RN SDK — some doc snippets showing `{ aPackage: pkg }` are a different platform binding (likely Capacitor); trust the TS source over an unlabeled doc code tab.
 - `PurchasesError.userCancelled` is deprecated; compare `error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR`.
+- `react-native-purchases` 12 on an app below RN 0.88 / Expo SDK 58 is unsupported: stay on 11.x.
 - `react-native-iap` v14+ requires Nitro Modules (`react-native-nitro-modules`) and RN 0.79+; pin `react-native-iap@13.1.0` if stuck on older RN.
 - RTDN/App Store Server Notifications are delivery-unreliable signals, never a state source — always re-verify via the status endpoints.
 - A repo showing "archived" for `expo-iap`/`react-native-iap` (moved to `hyodotdev/openiap`, Aug 2026) does not mean abandoned — check the monorepo's release dates instead.
@@ -114,7 +117,7 @@ Apple requires, on every storefront: a restore mechanism (Guideline 3.1.1) and c
 
 - Exact commission Apple currently charges on US external-link purchases post-remand — actively relitigated.
 - StoreKit 1 / `verifyReceipt` hard cutoff date — none published as of this research; only "deprecated."
-- `expo-iap`'s minimum Expo SDK version and its own Expo Go compatibility (unlike RevenueCat's documented "Preview API Mode," no equivalent statement was found for `expo-iap`).
+- `expo-iap`'s minimum Expo SDK version and its own Expo Go compatibility (unlike RevenueCat's documented Expo Go modes, no equivalent statement was found for `expo-iap`).
 - Exact default grace-period day count on Google Play (only the account-hold-minus-grace-period *formula* is documented, not grace period's own default).
 - A specific Google Play policy sentence mandating an in-app "manage/cancel subscription" link (Apple's nearest anchor is 3.1.2(c) plus the `showManageSubscriptions` API, not a numbered guideline).
 - Whether BYOK specifically is exempt from Guideline 3.1.1 — architectural inference, not a quoted Apple ruling.
@@ -124,6 +127,6 @@ Apple requires, on every storefront: a restore mechanism (Guideline 3.1.1) and c
 RevenueCat: revenuecat.com/docs (installation/expo, getting-started/configuring-sdk, making-purchases, restoring-purchases, offerings/overview), github.com/RevenueCat/react-native-purchases, github.com/RevenueCat/purchases-hybrid-common, github.com/RevenueCat/ai-toolkit, github.com/RevenueCat/play-billing-skills, mcp.revenuecat.ai/mcp.
 expo-iap / react-native-iap: github.com/hyodotdev/openiap (libraries/expo-iap, libraries/react-native-iap), openiap.dev, registry.npmjs.org.
 Apple: developer.apple.com/documentation/storekit, developer.apple.com/documentation/appstoreserverapi, developer.apple.com/documentation/appstoreservernotifications, developer.apple.com/app-store/review/guidelines, developer.apple.com/help/app-store-connect/test-in-app-purchases.
-Google: developer.android.com/google/play/billing (compatibility, release-notes, rtdn-reference, subscriptions, lifecycle/subscriptions, price-changes, test, alternative), developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2, support.google.com/googleplay/android-developer.
+Google: developer.android.com/google/play/billing (compatibility, release-notes, rtdn-reference, subscriptions, lifecycle/subscriptions, price-changes, test, alternative), developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2, support.google.com/googleplay/android-developer (answer/16954621 service fees, answer/15582165 US programs).
 Server-side: github.com/apple/app-store-server-library-node, developers.cloudflare.com/workers/runtime-apis (nodejs, web-crypto), developers.google.com/identity/protocols/oauth2/service-account.
 Policy/litigation: developer.apple.com/app-store/review/guidelines, fenwick.com (Ninth Circuit analysis), macrumors.com (2026-06-30 SCOTUS cert).

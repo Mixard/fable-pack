@@ -15,17 +15,17 @@ Requires Python 3.10+ and `uvx` (from `uv`). Add to `mcpServers` in `~/.claude.j
 {
   "jira": {
     "command": "uvx",
-    "args": ["mcp-atlassian==0.21.0"],
+    "args": ["mcp-atlassian==0.24.11"],
     "env": {
       "JIRA_URL": "https://YOUR_ORG.atlassian.net",
-      "JIRA_EMAIL": "your.email@example.com",
+      "JIRA_USERNAME": "your.email@example.com",
       "JIRA_API_TOKEN": "your-api-token"
     }
   }
 }
 ```
 
-API tokens are created at https://id.atlassian.com/manage-profile/security/api-tokens. Prefer system environment variables over the `env` block for anything committed. The 0.21.0 pin is deliberate — later releases renamed tools (0.23.0 is current as of 2026-07); verify tool names against the changelog before bumping.
+API tokens are created at https://id.atlassian.com/manage-profile/security/api-tokens. Prefer system environment variables over the `env` block for anything committed. The server reads `JIRA_USERNAME`, not `JIRA_EMAIL` (the variable the curl examples below use). Do not pin below 0.22.0, which fixed a batch of security advisories.
 
 ### Tools exposed by mcp-atlassian
 
@@ -121,10 +121,11 @@ A successful transition returns 204 with an empty body. Only transitions valid f
 ```bash
 curl -s -G -u "$JIRA_EMAIL:$JIRA_API_TOKEN" \
   --data-urlencode "jql=project = PROJ AND status = 'In Progress'" \
-  "$JIRA_URL/rest/api/3/search"
+  --data-urlencode "fields=summary,status,assignee" \
+  "$JIRA_URL/rest/api/3/search/jql"
 ```
 
-Note: Atlassian Cloud deprecated `/rest/api/3/search` in 2025 in favor of `/rest/api/3/search/jql`, which uses `nextPageToken` cursor pagination instead of `startAt` and requires an explicit `fields` list (defaults to `id` only). If the old endpoint 404s or 410s on your instance, switch to `/search/jql`.
+Note: use `/rest/api/3/search/jql`; the old `/rest/api/3/search` is deprecated and being removed (CHANGE-2046). The new endpoint paginates with `nextPageToken` instead of `startAt`, returns only `id` unless `fields` is listed, and requires bounded JQL (at least one search restriction).
 
 ### JQL patterns
 

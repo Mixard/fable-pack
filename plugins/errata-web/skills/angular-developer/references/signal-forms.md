@@ -89,8 +89,8 @@ userForm = form(this.userModel, (schemaPath) => {
       return valueOf(schemaPath.age) > 10;
     },
   });
-  // when is only available for required
-  // Do NOT do this: pattern(p.name, /xxx/, {when /* ERROR */)
+  // Angular 22: min, max, minLength, maxLength, pattern and email also accept `when`
+  // (in Angular 21 only required() does)
 
   // Email
   email(schemaPath.email, {message: 'Invalid email'});
@@ -521,7 +521,7 @@ form(
 | **readonly attribute** | `<input readonly [formField]>`                | Use `readonly()` rule in schema                             |
 | **min/max attributes** | `<input min="1" max="10">`                    | Use `min()` and `max()` rules in schema                     |
 | **value binding**      | `<input [value]="val">`                       | Do NOT use `[value]` with `[formField]`                     |
-| **when option**        | `pattern(p.x, /.../, {when: ...})`            | `when` only works with `required()`                         |
+| **when option** (Angular 21) | `pattern(p.x, /.../, {when: ...})`            | before v22 `when` only works with `required()`              |
 | **Submit callback**    | `submit(form, () => { ... })`                 | `submit(form, async () => { ... })`                         |
 | **Async params**       | `params: s.field`                             | `params: ({ value }) => value()`                            |
 | **Async onError**      | Omitting `onError`                            | `onError` is REQUIRED in `validateAsync`                    |

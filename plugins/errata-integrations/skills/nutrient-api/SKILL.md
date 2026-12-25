@@ -1,6 +1,6 @@
 ---
 name: nutrient-api
-description: Use when converting, OCRing, extracting, redacting, watermarking, signing, or form-filling documents with the Nutrient DWS API. Covers the /build endpoint, instructions JSON schemas, redaction presets, OCR language codes, and the MCP server config.
+description: Use when converting, OCRing, extracting, redacting, watermarking, signing, or form-filling documents with the Nutrient DWS API. Covers the /build endpoint, instructions JSON schemas, redaction presets, OCR language codes, and the hosted MCP server.
 ---
 
 # Nutrient DWS Processor API
@@ -45,8 +45,8 @@ curl -X POST https://api.nutrient.io/build \
 ## Extract text and tables
 
 ```bash
-# Plain text
--F 'instructions={"parts":[{"file":"document.pdf"}],"output":{"type":"text"}}'
+# Plain text (returned inside JSON)
+-F 'instructions={"parts":[{"file":"document.pdf"}],"output":{"type":"json-content","plainText":true,"tables":false}}'
 
 # Tables as Excel
 -F 'instructions={"parts":[{"file":"document.pdf"}],"output":{"type":"xlsx"}}'
@@ -66,17 +66,19 @@ curl -X POST https://api.nutrient.io/build \
 
 ## Redact
 
-Two strategies: `preset` and `regex`. Multiple redaction actions can be chained in one request.
+Two steps: `createRedactions` actions mark regions, then one `applyRedactions` action removes the content. Without the second step nothing is removed. Common strategies: `preset` and `regex`; multiple `createRedactions` actions can be chained before it.
 
 ```bash
 # Preset-based (SSN + email)
 -F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[
-  {"type":"redaction","strategy":"preset","strategyOptions":{"preset":"social-security-number"}},
-  {"type":"redaction","strategy":"preset","strategyOptions":{"preset":"email-address"}}]}'
+  {"type":"createRedactions","strategy":"preset","strategyOptions":{"preset":"social-security-number"}},
+  {"type":"createRedactions","strategy":"preset","strategyOptions":{"preset":"email-address"}},
+  {"type":"applyRedactions"}]}'
 
 # Regex-based
 -F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[
-  {"type":"redaction","strategy":"regex","strategyOptions":{"regex":"\\b[A-Z]{2}\\d{6}\\b"}}]}'
+  {"type":"createRedactions","strategy":"regex","strategyOptions":{"regex":"\\b[A-Z]{2}\\d{6}\\b"}},
+  {"type":"applyRedactions"}]}'
 ```
 
 Presets: `social-security-number`, `email-address`, `credit-card-number`, `international-phone-number`, `north-american-phone-number`, `date`, `time`, `url`, `ipv4`, `ipv6`, `mac-address`, `us-zip-code`, `vin`.
@@ -85,43 +87,52 @@ Presets: `social-security-number`, `email-address`, `credit-card-number`, `inter
 
 ```bash
 -F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[
-  {"type":"watermark","text":"CONFIDENTIAL","fontSize":72,"opacity":0.3,"rotation":-45}]}'
+  {"type":"watermark","text":"CONFIDENTIAL","width":"50%","height":"20%","fontSize":72,"opacity":0.3,"rotation":315}]}'
 ```
+
+Text watermarks require `width` and `height` (points or percentage string). `rotation` is in counterclockwise degrees.
 
 ## Digital signature
 
+Signing is a separate endpoint, `/sign`, not a `/build` action. Parts are `file` (the PDF) and `data` (signing parameters as JSON; `{}` gives an invisible signature).
+
 ```bash
-# Self-signed CMS signature
--F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[{"type":"sign","signatureType":"cms"}]}'
+curl -X POST https://api.nutrient.io/sign \
+  -H "Authorization: Bearer $NUTRIENT_API_KEY" \
+  -F "file=@document.pdf" \
+  -F 'data={}' \
+  -o signed.pdf
 ```
 
 ## Fill PDF forms
 
-```bash
--F 'instructions={"parts":[{"file":"form.pdf"}],"actions":[
-  {"type":"fillForm","formFields":{"name":"Jane Smith","email":"jane@example.com","date":"2026-02-06"}}]}'
-```
-
-Keys in `formFields` match the PDF form field names.
-
-## MCP server
+Form filling applies an Instant JSON file with `formFieldValues`, uploaded as its own multipart field:
 
 ```json
 {
-  "mcpServers": {
-    "nutrient-dws": {
-      "command": "npx",
-      "args": ["-y", "@nutrient-sdk/dws-mcp-server"],
-      "env": {
-        "NUTRIENT_DWS_API_KEY": "YOUR_API_KEY",
-        "SANDBOX_PATH": "/path/to/working/directory"
-      }
-    }
-  }
+  "format": "https://pspdfkit.com/instant-json/v1",
+  "formFieldValues": [
+    {"name": "name", "type": "pspdfkit/form-field-value", "v": 1, "value": "Jane Smith"},
+    {"name": "email", "type": "pspdfkit/form-field-value", "v": 1, "value": "jane@example.com"}
+  ]
 }
 ```
 
-Note the different env var name: `NUTRIENT_DWS_API_KEY` for the MCP server vs `NUTRIENT_API_KEY` in the curl examples. `SANDBOX_PATH` restricts which files the server may read/write.
+```bash
+-F "form.json=@form.json" \
+-F 'instructions={"parts":[{"file":"form.pdf"}],"actions":[{"type":"applyInstantJson","file":"form.json"}]}'
+```
+
+`name` matches the PDF form field name.
+
+## MCP server
+
+Nutrient hosts the MCP server at `https://mcp.nutrient.io/mcp` (HTTP transport, browser sign-in with a Nutrient account; no API key or sandbox path). The local `@nutrient-sdk/dws-mcp-server` npm package is no longer supported.
+
+```bash
+claude mcp add --transport http --scope user nutrient https://mcp.nutrient.io/mcp
+# then run /mcp, select nutrient, and authenticate
+```
 
 ## Links
 

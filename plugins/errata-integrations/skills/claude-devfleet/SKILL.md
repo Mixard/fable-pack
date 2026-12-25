@@ -17,12 +17,12 @@ Before first use, verify the process listening on port 18801 is the DevFleet bin
 
 | Tool | Purpose |
 |------|---------|
-| `plan_project(prompt)` | AI breaks a description into a project with chained missions; returns `project_id` + mission DAG |
+| `plan_project(prompt, project_path?)` | AI breaks a description into a project with chained missions; returns `project_id` + mission DAG |
 | `create_project(name, path?, description?)` | Create a project manually, returns `project_id` |
-| `create_mission(project_id, title, prompt, depends_on?, auto_dispatch?)` | Add a mission. `depends_on` is a list of mission ID strings, e.g. `["abc-123"]` |
+| `create_mission(project_id, title, prompt, acceptance_criteria?, depends_on?, auto_dispatch?, priority?, model?)` | Add a mission. `depends_on` is a list of mission ID strings, e.g. `["abc-123"]` |
 | `dispatch_mission(mission_id, model?, max_turns?)` | Start an agent on a mission |
 | `cancel_mission(mission_id)` | Stop a running agent |
-| `wait_for_mission(mission_id, timeout_seconds?)` | Block until completion (default timeout 600 s — not confirmed in current README, re-verify) |
+| `wait_for_mission(mission_id, timeout_seconds?)` | Block until completion (default timeout 600 s, max 1800 s) |
 | `get_mission_status(mission_id)` | Non-blocking progress check |
 | `get_report(mission_id)` | Structured report: files changed, what was done, errors, next steps |
 | `get_dashboard()` | Running agents, slot usage, stats, recent activity |
@@ -33,12 +33,12 @@ Prefer polling `get_mission_status` every 30-60 s over `wait_for_mission`, which
 
 ## Gotchas
 
-- **`auto_dispatch` defaults off for manual missions.** Without `auto_dispatch=true`, a mission stays in `draft` status and never starts when its dependencies complete. `plan_project` sets it to true automatically.
+- **`auto_dispatch` defaults off for manual missions.** Without `auto_dispatch=true`, a mission stays in `draft` status and never starts when its dependencies complete. `plan_project` sets it to true automatically for missions with dependencies.
 - Dispatch only the root mission (the one with empty `depends_on`); the rest auto-dispatch as dependencies resolve.
-- Concurrency: 3 agents by default (configurable via `DEVFLEET_MAX_AGENTS`). Excess `auto_dispatch` missions queue and start as slots free. Check `get_dashboard()` before bulk dispatching.
+- Concurrency: 3 agents by default (configurable via `DEVFLEET_MAX_AGENTS`); `dispatch_mission` with all slots busy returns an error. Excess `auto_dispatch` missions queue and start as slots free. Check `get_dashboard()` before bulk dispatching.
 - Dependencies form a DAG - no circular `depends_on`.
 - On merge conflict, changes stay on the agent's worktree branch for manual resolution.
-- Terminal mission states: `completed`, `failed`, `cancelled`. Read a failed mission's report before retrying.
+- Terminal mission states: `completed`, `failed` (`cancel_mission` marks the mission `failed`). Read a failed mission's report before retrying.
 
 ## Workflows
 

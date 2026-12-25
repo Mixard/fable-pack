@@ -5,15 +5,15 @@ description: Use when configuring MCP servers in .claude.json or .mcp.json. Cove
 
 # MCP Server Configs
 
-Reference snapshot of working MCP server configurations (package names and URLs verified as of mid-2026; versions drift, treat as a lookup aid). Copy entries into the `mcpServers` section of `~/.claude.json` (global) or `.mcp.json` (project).
+Reference snapshot of working MCP server configurations (package names and URLs verified as of 2026-12; versions drift, treat as a lookup aid). Copy entries into the `mcpServers` section of `~/.claude.json` (global) or `.mcp.json` (project).
 
-Pinned versions (e.g. `mcp-atlassian==0.21.0`) and hosted URLs drift monthly; if a config fails, check the package registry or vendor docs for the current version, and prefer `@latest` only where already used above.
+Pinned versions (e.g. `mcp-atlassian==0.24.11`) and hosted URLs drift monthly; if a config fails, check the package registry or vendor docs for the current version, and prefer `@latest` only where already used above.
 
 Config shapes:
 - stdio servers: `{"command": ..., "args": [...], "env": {...}}`
 - hosted HTTP servers: `{"type": "http", "url": ..., "headers": {...}}`
 
-Keeping under ~10 servers enabled preserves context window; tool schemas from every enabled server load into context.
+Claude Code defers MCP tool definitions by default (tool search): only tool names and server instructions load at session start. Where tool search is off, every enabled server's schemas load into context.
 
 ## stdio servers
 
@@ -21,17 +21,12 @@ Keeping under ~10 servers enabled preserves context window; tool schemas from ev
 {
   "jira": {
     "command": "uvx",
-    "args": ["mcp-atlassian==0.21.0"],
+    "args": ["mcp-atlassian==0.24.11"],
     "env": {
       "JIRA_URL": "...",
-      "JIRA_EMAIL": "...",
+      "JIRA_USERNAME": "you@example.com",
       "JIRA_API_TOKEN": "..."
     }
-  },
-  "github": {
-    "command": "npx",
-    "args": ["-y", "@modelcontextprotocol/server-github"],
-    "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "..." }
   },
   "firecrawl": {
     "command": "npx",
@@ -40,7 +35,8 @@ Keeping under ~10 servers enabled preserves context window; tool schemas from ev
   },
   "supabase": {
     "command": "npx",
-    "args": ["-y", "@supabase/mcp-server-supabase@latest", "--project-ref=PROJECT_REF"]
+    "args": ["-y", "@supabase/mcp-server-supabase@latest", "--project-ref=PROJECT_REF"],
+    "env": { "SUPABASE_ACCESS_TOKEN": "..." }
   },
   "memory": {
     "command": "npx",
@@ -73,21 +69,17 @@ Keeping under ~10 servers enabled preserves context window; tool schemas from ev
     "args": ["-y", "@upstash/context7-mcp@latest"]
   },
   "railway": {
-    "command": "npx",
-    "args": ["-y", "@railway/mcp-server"]
-  },
-  "browserbase": {
-    "command": "npx",
-    "args": ["-y", "@browserbasehq/mcp-server-browserbase"],
-    "env": { "BROWSERBASE_API_KEY": "..." }
+    "command": "railway",
+    "args": ["mcp"]
   },
   "confluence": {
     "command": "npx",
     "args": ["-y", "confluence-mcp-server"],
     "env": {
-      "CONFLUENCE_BASE_URL": "...",
-      "CONFLUENCE_EMAIL": "...",
-      "CONFLUENCE_API_TOKEN": "..."
+      "CONF_MODE": "cloud",
+      "CONF_BASE_URL": "...",
+      "CONF_USERNAME": "...",
+      "CONF_TOKEN": "..."
     }
   },
   "magic-ui": {
@@ -98,14 +90,22 @@ Keeping under ~10 servers enabled preserves context window; tool schemas from ev
 ```
 
 Notes:
-- `mcp-atlassian` is Python (uvx), pinned to 0.21.0 — newer releases changed tool names. Current PyPI release is 0.23.0 (as of 2026-07); verify tool names against its changelog before bumping the pin.
-- Supabase server takes the project ref as a CLI flag, not an env var.
-- Playwright MCP without `--browser` defaults to its own bundled Chromium.
+- `mcp-atlassian` is Python (uvx). Do not pin below 0.22.0: that release fixed a batch of security advisories (file read via attachment tools, SSRF, HTTP-transport auth bypass).
+- Supabase server takes the project ref as a CLI flag, not an env var; the personal access token is required (`SUPABASE_ACCESS_TOKEN`). Supabase also hosts `https://mcp.supabase.com/mcp` (OAuth login).
+- Playwright MCP without `--browser` defaults to the installed Google Chrome; pass `--browser chromium` for Playwright's own build.
+- Railway MCP ships inside the Railway CLI (install it and run `railway login` first); the `@railway/mcp-server` npm package is deprecated.
+- `@modelcontextprotocol/server-github` is deprecated and archived; use GitHub's hosted server (below).
 
 ## Hosted HTTP servers
 
 ```json
 {
+  "github": {
+    "type": "http",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "headers": { "Authorization": "Bearer YOUR_GITHUB_PAT" }
+  },
+  "browserbase": { "type": "http", "url": "https://mcp.browserbase.com/mcp?browserbaseApiKey=..." },
   "vercel": { "type": "http", "url": "https://mcp.vercel.com" },
   "cloudflare-docs": { "type": "http", "url": "https://docs.mcp.cloudflare.com/mcp" },
   "cloudflare-workers-builds": { "type": "http", "url": "https://builds.mcp.cloudflare.com/mcp" },
@@ -115,10 +115,10 @@ Notes:
   "laraplugins": { "type": "http", "url": "https://laraplugins.io/mcp/plugins" },
   "browser-use": {
     "type": "http",
-    "url": "https://api.browser-use.com/mcp",
+    "url": "https://api.browser-use.com/v3/mcp",
     "headers": { "x-browser-use-api-key": "..." }
   }
 }
 ```
 
-Cloudflare exposes separate MCP endpoints per capability (docs, builds, bindings, observability) rather than one combined server. browser-use authenticates via the `x-browser-use-api-key` header, not an env var.
+Cloudflare exposes separate MCP endpoints per capability (docs, builds, bindings, observability) rather than one combined server. browser-use authenticates via the `x-browser-use-api-key` header (or `Authorization: Bearer`), not an env var; its docs label the hosted server legacy and point to the local Browser Use MCP server or Playwright MCP for direct browser control. The Browserbase npm packages (`@browserbasehq/mcp-server-browserbase`, `@browserbasehq/mcp`) are deprecated; use the hosted URL.
