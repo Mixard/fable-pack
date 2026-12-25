@@ -29,8 +29,8 @@ Reference numbers below are single-venue crypto measurements (Binance perps/spot
 ### 2. Cost floor vs predictability ceiling
 
 - Compute break-even hit-rate from the full round trip: fees + spread + slippage + funding drag. The slippage input must be justified against measured book depth at the stated order size — an asserted 0.1 bps is not evidence.
-- Measured reference: the fees-only floor on liquid Binance perps is 10–16 bps round-trip (the full floor with spread and impact is strictly higher), vs directional predictability of 0.1–5 bps at 1–3 minute horizons across all measured order-flow channels (OFI, block trades, runs, VPIN) — break-even hit-rate at 1m exceeds 100%. A sub-5-minute directional claim must explain why it beats every measured channel, not just show a PF.
-- Verify the fee tier is actually available to the account. USDⓈ-M regular-user list rates are 2 bps maker / 5 bps taker per side, 10% off if paid in BNB (Binance, 2026), so a maker-only round trip can sit below that floor; spot is higher. A strategy alive only on a zero-fee pair dies at the real fee (measured: PF 5.72 collapsing to +3 bps at an actual 10 bps maker fee).
+- Measured reference: the fees-only floor on liquid Binance perps is 10–16 bps round-trip with taker orders (the full floor with spread and impact is strictly higher), vs directional predictability of 0.1–5 bps at 1–3 minute horizons across all measured order-flow channels (OFI, block trades, runs, VPIN) — break-even hit-rate at 1m exceeds 100%. A sub-5-minute directional claim must explain why it beats every measured channel, not just show a PF.
+- Verify the fee tier is actually available to the account. USDⓈ-M regular-user list rates are 2 bps maker / 5 bps taker per side, 10% off if paid in BNB (Binance, 2026), so a maker-only round trip costs about 4 bps, below that taker floor; spot is higher. A strategy alive only on a zero-fee pair dies at the real fee (measured: PF 5.72 collapsing to +3 bps at an actual 10 bps maker fee).
 
 ### 3. Maker fill realism
 

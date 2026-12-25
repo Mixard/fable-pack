@@ -20,6 +20,7 @@ Every subagent and marketing skill was read line by line and checked against pri
 - terraform-specialist: warned against pinning modules to a commit SHA, the one immutable reference; `plan -refresh-only` does not write state.
 - kubernetes-architect: `minReplicas` equal to a PDB's `minAvailable` blocks every drain; Guaranteed QoS also needs CPU limits; Kyverno 1.20 no longer enforces `ClusterPolicy`.
 - security-auditor: `Access-Control-Allow-Origin: *` with credentials was named as the vulnerability. Browsers refuse it; a reflected origin is the exploitable case.
+- quant-critic: the 10-16 bps fee floor is now labelled as taker orders; a maker-only round trip at list rates is about 4 bps.
 - ab-testing: all 12 sample sizes were too low, by up to 23%.
 - ai-seo: blocking GPTBot or ClaudeBot does not stop citations, because both only collect training data. The GEO paper table did not match the paper. Unsourced figures removed.
 - sms: the three-text abandoned-cart sequence broke the US carrier rule of one text per cart; the opt-in template lacked required disclosures.
