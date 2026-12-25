@@ -1,9 +1,9 @@
 ---
 name: release
-description: Release procedure for fable-pack - validate, bump plugin versions, changelog, push, refresh local plugin cache. Use whenever committing content changes to plugins/ in this repo.
+description: Release procedure for errata - validate, bump plugin versions, changelog, push, refresh local plugin cache. Use whenever committing content changes to plugins/ in this repo.
 ---
 
-# Releasing fable-pack changes
+# Releasing errata changes
 
 Plugin updates only reach users after a version bump: Claude Code compares the
 `version` field in plugin.json against the installed cache. A push without a bump
@@ -28,8 +28,8 @@ is invisible to every installed copy, including the maintainer's own.
    (`feat(<plugin>): ...` / `fix(<plugin>): ...`).
 7. **Verify CI**: `gh run list --limit 1` - the `validate` workflow must be `success`.
 8. **Refresh local cache** for each changed plugin that is installed locally:
-   `claude plugin update <name>@fable-pack`
-   The `@fable-pack` marketplace suffix is required - the bare plugin name fails
+   `claude plugin update <name>@errata`
+   The `@errata` marketplace suffix is required - the bare plugin name fails
    with "not found". Restart the session to apply.
 
 ## Hard rules

@@ -1,0 +1,16 @@
+{
+  "name": "errata-workflows",
+  "description": "Battle-tested development workflows: test-driven development, systematic debugging, planning, and verification before completion.",
+  "version": "2.1.1",
+  "author": {
+    "name": "mixardeee"
+  },
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "tdd",
+    "debugging",
+    "planning",
+    "verification"
+  ]
+}

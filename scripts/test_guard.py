@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic tests for the fable-guard hooks (the pack's only executable code).
+"""Deterministic tests for the errata-guard hooks (the pack's only executable code).
 
 Run: python3 scripts/test_guard.py   (also wired into CI)
 """
@@ -11,8 +11,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GUARD = ROOT / "plugins" / "fable-guard" / "hooks" / "guard.py"
-STALE = ROOT / "plugins" / "fable-guard" / "hooks" / "stale_map.py"
+GUARD = ROOT / "plugins" / "errata-guard" / "hooks" / "guard.py"
+STALE = ROOT / "plugins" / "errata-guard" / "hooks" / "stale_map.py"
 
 failures = []
 
@@ -57,7 +57,7 @@ check_guard("Slack xoxc token in Write",
 check_guard("private key header",
             {"tool_name": "Write", "tool_input": {"content": "-----BEGIN OPENSSH PRIVATE KEY-----"}}, True)
 
-# --- guard.py: secrets added in fable-guard 0.5.0 ---
+# --- guard.py: secrets added in errata-guard 0.5.0 ---
 check_guard("Telegram bot token", bash("export BOT_TOKEN=1234567890:AAHf3kZ9xQwErTyUiOpAsDfGhJkLzXcVbNm"), True)
 check_guard("Telegram-like but short secret part is allowed", bash("echo 1234567890:AAHf3kZ9xQ"), False)
 check_guard("Telegram bot token whose secret ends in a dash", bash("export BOT_TOKEN=1234567890:AAHf3kZ9xQwErTyUiOpAsDfGhJkLzXcVbN-"), True)
