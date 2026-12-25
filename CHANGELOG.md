@@ -40,7 +40,7 @@ fable-pack is now **errata**. All plugins move to 3.0.0 together. See [Coming fr
 
 ### Added
 
-- Opt-in archive plugin holding everything retired in 2.0 (11 knowledge skills, 4 language agents, requesting-code-review), restored verbatim from commit 2c9bd78. Marketplace policy from now on: retired content moves to fable-legacy instead of disappearing, so servers that install from this marketplace never lose a skill they depend on.
+- Opt-in archive plugin holding everything retired in 2.0 (11 knowledge skills, 4 language agents, requesting-code-review), restored verbatim from commit e86b456. Marketplace policy from now on: retired content moves to fable-legacy instead of disappearing, so servers that install from this marketplace never lose a skill they depend on.
 
 ## [fable-mobile 1.1.0] - 2026-09-01
 
