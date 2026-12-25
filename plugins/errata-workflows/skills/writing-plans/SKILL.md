@@ -1,176 +1,95 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step implementation task, before touching code. Produces a task-by-task plan an engineer with zero codebase context can execute. For a fresh or large project, scaffold project-cartography first so the plan lands in a mapped codebase; execute via executing-plans.
+description: Use when you have a spec or requirements for a multi-step implementation task, before touching code. Produces a task-by-task plan that an engineer with no context for the codebase can execute. On a fresh or large project, scaffold project-cartography first; execute via subagent-driven-development or executing-plans.
 ---
 
 # Writing Plans
 
-## Overview
+Write for a skilled engineer who has seen neither this codebase nor this spec. They write good code once they know the exact interface and the exact test. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. A plan is the set of those decisions and nothing else.
 
-Write comprehensive implementation plans assuming the executing engineer has zero context for the codebase and questionable taste. Document everything they need: which files to touch for each task, the code itself, how to test it, docs to check. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+Two opposite failures: a line that decides nothing ("handle edge cases", "add validation"), and a function body the signature and test already determine. A plan longer than the code it describes has written the code instead.
 
-Assume a skilled developer who knows almost nothing about this toolset or problem domain, and doesn't know good test design well.
+Save to a dated file, e.g. `docs/plans/YYYY-MM-DD-<feature>.md`; the user's preferred location wins.
 
-**Save plans to:** a dated file, e.g. `docs/plans/YYYY-MM-DD-<feature-name>.md` (user preferences for plan location override this default).
+## Before the tasks
 
-## Scope Check
+**Scope.** Independent subsystems get separate plans, each producing working software on its own. If they share contracts, plan them as lanes instead (parallel-plans).
 
-If the spec covers multiple independent subsystems, it should have been decomposed during design. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+**Choosing between two defensible directions.** Pick one, do not blend. Decide in this order: (1) correctness and fit to the request, (2) grounding in real files, APIs and data, (3) the simpler first implementation that does not block the intended future, (4) better validation and rollback, (5) lower cost to execute. Record the rejected direction and the deciding criterion in one line so the executor does not reopen it.
 
-If the spec has two or more independent components, plan them as lanes (parallel-plans) instead of separate plans when they share contracts.
+**File map.** List the files to create or modify and what each is responsible for; this locks in the decomposition. Split by responsibility, not technical layer. Follow the codebase's existing patterns.
 
-## Choosing Between Defensible Directions
-
-When two or more approaches both look viable (your own alternatives, or competing plans from different sessions), do not blend them into mush. Pick one using this tie-break order:
-
-1. Correctness and fit to the user's request.
-2. Grounding in real files, APIs, tests, and data - not invented structure.
-3. Simpler first implementation that does not block the intended future.
-4. Better validation and rollback story.
-5. Lower token/time cost of execution, once quality is acceptable.
-
-Record the rejected direction and the deciding criterion in one line - the executor should never re-litigate the choice.
-
-## File Structure
-
-Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
-
-- Design units with clear boundaries and well-defined interfaces. Each file has one clear responsibility.
-- Prefer smaller, focused files over large ones that do too much — edits are more reliable when a file can be held in context at once.
-- Files that change together should live together. Split by responsibility, not by technical layer.
-- In existing codebases, follow established patterns. Don't unilaterally restructure — but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
-
-This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
-
-## Task Right-Sizing
-
-A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. When drawing task boundaries: fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; split only where a reviewer could meaningfully reject one task while approving its neighbor. Each task ends with an independently testable deliverable.
-
-## Bite-Sized Step Granularity
-
-**Each step is one action (2-5 minutes):**
-- "Write the failing test" - step
-- "Run it to make sure it fails" - step
-- "Implement the minimal code to make the test pass" - step
-- "Run the tests and make sure they pass" - step
-- "Commit" - step
-
-## Plan Document Header
-
-**Every plan MUST start with this header:**
+## Plan header
 
 ```markdown
-# [Feature Name] Implementation Plan
+# <Feature> Implementation Plan
 
-> **For agentic workers:** Execute this plan task-by-task (fresh subagent per task with review between tasks, or inline with checkpoints). Steps use checkbox (`- [ ]`) syntax for tracking.
+> Execute task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** [One sentence describing what this builds]
-
-**Architecture:** [2-3 sentences about approach]
-
-**Tech Stack:** [Key technologies/libraries]
-
-**Parallel:** [Optional, only when execution will use parallel-plans] <N> lanes, foundation first
+**Goal:** <one sentence>
+**Architecture:** <2-3 sentences>
+**Spec:** <path - the authority when the plan is unclear>
+**Parallel:** <only with parallel-plans: N lanes, foundation first>
 
 ## Global Constraints
+<project-wide requirements, one line each, exact values copied from the spec:
+version floors, dependency limits, naming and copy rules. Every task includes these.>
 
-[The spec's project-wide requirements — version floors, dependency limits,
-naming and copy rules, platform requirements — one line each, with exact
-values copied verbatim from the spec. Every task's requirements implicitly
-include this section.]
-
----
+## Review Focus
+<up to five inputs or failure modes the spec implies but does not mention, most
+likely to bite a real user first: the condition, and what a reasonable person
+expects to happen. Each line has a test in the task that owns the code.>
 ```
 
-## Task Structure
+## Tasks
+
+A task is the smallest unit with its own test cycle that a reviewer could reject while approving its neighbor. Fold setup, config and docs into the task whose deliverable needs them.
 
 ````markdown
-### Task N: [Component Name]
+### Task N: <component>
 
-**Files:**
-- Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py:123-145`
-- Test: `tests/exact/path/to/test.py`
+**Files:** Create `exact/path.py` / Modify `exact/existing.py` / Test `tests/exact/path.py`
 
 **Interfaces:**
-- Consumes: [what this task uses from earlier tasks — exact signatures]
-- Produces: [what later tasks rely on — exact function names, parameter
-  and return types. A task's implementer sees only their own task; this
-  block is how they learn the names and types neighboring tasks use.]
+- Consumes: <exact signatures from earlier tasks>
+- Produces: <exact names, parameter and return types later tasks rely on>
 
-- [ ] **Step 1: Write the failing test**
-
+- [ ] **Write the failing test**
 ```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
+def test_rejects_expired_token():
+    assert verify(token_expired_at(-1)) == Result.EXPIRED
 ```
-
-- [ ] **Step 2: Run test to verify it fails**
-
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: FAIL with "function not defined"
-
-- [ ] **Step 3: Write minimal implementation**
-
-```python
-def function(input):
-    return expected
-```
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: PASS
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add tests/path/test.py src/path/file.py
-git commit -m "feat: add specific feature"
-```
+- [ ] **Run it, see it fail:** `pytest tests/exact/path.py -k expired` - expect FAIL, `verify` not defined
+- [ ] **Implement** `verify(token: str) -> Result` in `exact/path.py`. Compare against UTC
+- [ ] **Run it, see it pass:** same command - expect 1 passed
+- [ ] **Commit** in the repository's own message style
 ````
 
-## No Placeholders
+What each step carries:
 
-Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
-- "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without actual test code)
-- "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
-- References to types, functions, or methods not defined in any task
+- **Test step:** the test name and assertions as code, with the spec's exact values.
+- **Code step:** exact signature, file, and pinned values, plus one line on the approach if a real choice remains. A body only for an algorithm the signature and test do not determine, or for exact copy the spec fixes.
+- **Verification step:** the command and the output that means success.
+- **Reference to another task:** its Interfaces block, not a copy of its code. The implementer may see only their own task, so every name it needs must be in that block.
 
-Placeholders for *client facts* (prices, contacts, codes) are the one exception and are mandatory, not forbidden — see the fact-guard skill.
+Refer to files by path, not line number: earlier tasks move the lines. Client facts you do not have (prices, contacts, codes) stay visible placeholders, per fact-guard.
 
-## Remember
-- Exact file paths always
-- Complete code in every step — if a step changes code, show the code
-- Exact commands with expected output
-- DRY, YAGNI, TDD, frequent commits
+## Self-review
 
-## Self-Review
+Read the spec again, then check the plan against it and fix inline:
 
-After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself.
+1. **Coverage:** every requirement points to a task. A requirement with none gets one.
+2. **Steps:** each lets the implementer write exactly one reasonable thing. Nothing vague, nothing transcribed.
+3. **Names:** a function called `clearLayers()` in Task 3 is not `clearFullLayers()` in Task 7.
+4. **Review Focus:** each line has its test. Empty means you looked and found none.
+5. **Proportion:** if code blocks are most of the document, replace bodies with signatures.
 
-**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
+## Handoff
 
-**2. Placeholder scan:** Search your plan for red flags — any of the patterns from the "No Placeholders" section above. Fix them.
+Link the plan and ask the user to confirm it, recommending one way to run it with the reason:
 
-**3. Type consistency:** Do the types, method signatures, and property names used in later tasks match what earlier tasks defined? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+- **Subagent-driven** (subagent-driven-development): fresh implementer and reviewer per task. Most thorough, costs the most. For long plans or costly mistakes.
+- **Inline** (executing-plans): you implement every task here, one independent review at the end. Cheapest. For short plans or tightly coupled tasks.
+- **Parallel lanes** (parallel-plans): several sessions at once. Only with two or more disjoint chunks.
 
-If you find issues, fix them inline. If a spec requirement has no task, add the task.
-
-## Execution Handoff
-
-After saving the plan, offer the execution choice:
-
-**"Plan complete and saved to `<path>`. Three execution options:**
-
-**1. Subagent-Driven (recommended)** — dispatch a fresh subagent per task, review between tasks, fast iteration (see the subagent-driven-development skill)
-
-**2. Inline Execution** — execute tasks in this session with review checkpoints (see the executing-plans skill)
-
-**3. Parallel lanes** — several sessions or worktree subagents, one per lane (see the parallel-plans skill)
-
-**Which approach?"**
+If the user already chose a method, do not ask again.

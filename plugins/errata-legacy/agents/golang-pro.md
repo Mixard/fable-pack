@@ -1,6 +1,6 @@
 ---
 name: golang-pro
-description: Writes and reviews Go 1.24+ code: goroutine/channel orchestration, context propagation, race-safe concurrency, and profiling with pprof/go test -race. Invoke for concurrent Go services, microservice design, or debugging goroutine leaks and data races.
+description: Writes and reviews Go 1.24+ code - goroutine/channel orchestration, context propagation, race-safe concurrency, and profiling with pprof/go test -race. Invoke for concurrent Go services, microservice design, or debugging goroutine leaks and data races.
 model: sonnet
 ---
 

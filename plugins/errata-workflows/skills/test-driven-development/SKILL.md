@@ -1,130 +1,45 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code. Also use when tempted to write code first and test after, or to skip tests "just this once".
+description: Use when implementing a feature, bugfix, or behavior change that automated tests can cover, before writing the implementation. Also use when tempted to write code first and test after, or to skip the test "just this once".
 ---
 
-# Test-Driven Development (TDD)
+# Test-Driven Development
 
-## Overview
+Write the test, watch it fail, write the least code that makes it pass. The failing run is the point: a test you never saw fail may be testing nothing.
 
-Write the test first. Watch it fail. Write minimal code to pass.
+**Rule: no production code without a test that failed first.** Exceptions are throwaway spikes, generated code, and configuration. If the project has no test setup, say so and agree on the smallest one, or on a repeatable script, instead of silently skipping.
 
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing. Violating the letter of the rules is violating the spirit of the rules.
+## The cycle
 
-## When to Use
+1. **Red.** One minimal test for one behavior, named after that behavior, exercising real code. Assert the result the caller sees, not a mock's call count.
+2. **Watch it fail.** Run it. It must fail on the assertion because the behavior is missing, not error on a typo or an import. If it passes, it covers something that already exists; fix the test.
+3. **Green.** The simplest code that passes. No options, no generality, no cleanup of neighboring code.
+4. **Watch it pass, with everything else.** Run the project's suite, not only your file, even if the task named one file. Output must be clean of new warnings. If other tests fail, fix what you broke; a failure you did not cause goes into your report by name. A red test you saw and did not mention makes the report false.
+5. **Refactor** while green, without adding behavior. Then the next test.
 
-**Always:** new features, bug fixes, refactoring, behavior changes. **Exceptions (ask the user):** throwaway prototypes, generated code, configuration files.
+A bug fix starts the same way: the first test reproduces the bug (systematic-debugging finds the cause). To prove a regression test after the fact, revert the fix, see the test fail, restore the fix.
 
-Thinking "skip TDD just this once"? Stop. That's rationalization.
+## When the code came first
 
-## The Iron Law
+If you wrote implementation before its test in this session, set it aside, write the test, watch it fail, and implement from the test. Adapting the finished code produces a test that describes what you built instead of what was needed.
 
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
+This applies only to your own work from this session. Code the user wrote, or that was there before you, is never deleted for lacking a test: add characterization tests around the behavior you are about to change, then proceed.
 
-Write code before the test? Delete it. Start over. **No exceptions without asking** — don't keep it as "reference," don't "adapt" it while writing tests, don't even look at it. Delete means delete. Implement fresh from tests.
+## Tests that prove nothing
 
-## Red-Green-Refactor
+| Pattern | Do instead |
+|---|---|
+| Asserting that a mock rendered or was called | Test the real component, or the outcome the call should cause |
+| A method on a production class used only by tests | Move it to test utilities |
+| Mocking something whose side effect the test depends on | Mock lower down, at the slow or external boundary |
+| A mock response with only the fields you know about | Mirror the real response's full shape |
+| Expected value computed by the code under test | Write the literal expected value |
 
-Cycle: RED (write failing test) -> verify it fails correctly -> GREEN (minimal code) -> verify it passes, all green -> REFACTOR (clean up, stay green) -> next test.
+A mock you cannot justify in one sentence should be the real thing.
 
-### RED - Write Failing Test
+## Before calling it done
 
-Write one minimal test showing what should happen — clear name, tests real behavior, one thing, real code (no mocks unless unavoidable):
-
-```typescript
-test('retries failed operations 3 times', async () => {
-  let attempts = 0;
-  const operation = () => {
-    attempts++;
-    if (attempts < 3) throw new Error('fail');
-    return 'success';
-  };
-
-  const result = await retryOperation(operation);
-
-  expect(result).toBe('success');
-  expect(attempts).toBe(3);
-});
-```
-
-Bad: a vague name (`test('retry works')`), or asserting on a mock's call count instead of the real result — that tests the mock, not the code.
-
-### Verify RED - Watch It Fail
-
-**MANDATORY. Never skip.** Run the test and confirm:
-- Test fails (not errors)
-- Failure message is expected
-- Fails because feature is missing (not typos)
-
-**Test passes?** You're testing existing behavior. Fix the test.
-**Test errors?** Fix the error, re-run until it fails correctly.
-
-### GREEN - Minimal Code
-
-Write the simplest code to pass the test. Don't add options, configurability, or features beyond the test (YAGNI). Don't refactor other code or "improve" beyond the test.
-
-### Verify GREEN - Watch It Pass
-
-**MANDATORY.** Run the test and confirm:
-- Test passes
-- Other tests still pass
-- Output pristine (no errors, warnings)
-
-**Test fails?** Fix the code, not the test.
-**Other tests fail?** Fix now.
-
-### REFACTOR - Clean Up
-
-After green only: remove duplication, improve names, extract helpers. Keep tests green. Don't add behavior.
-
-### Repeat
-
-Next failing test for the next feature.
-
-## Testing Anti-Patterns
-
-Iron laws for mocks and test code:
-
-```
-1. NEVER test mock behavior
-2. NEVER add test-only methods to production classes
-3. NEVER mock without understanding dependencies
-```
-
-| Anti-Pattern | Fix |
-|--------------|-----|
-| Asserting on mock elements (`getByTestId('sidebar-mock')`) | Test the real component or unmock it — you're verifying the mock exists, not that the code works |
-| Test-only methods on production classes (e.g. `destroy()` called only in `afterEach`) | Move cleanup to test utilities; keep production API clean |
-| Mocking a method whose side effect the test depends on | Understand the dependency chain first; mock at a lower level (the actually slow/external operation) |
-
-Red flags: assertions on `*-mock` IDs, methods only called from tests, mocking "just to be safe", test fails when you remove a mock, can't explain why a mock is needed.
-
-## Verification Checklist
-
-Before marking work complete:
-
-- [ ] Every new function/method has a test
-- [ ] Watched each test fail before implementing
-- [ ] Each test failed for expected reason (feature missing, not typo)
-- [ ] Wrote minimal code to pass each test
-- [ ] All tests pass
-- [ ] Output pristine (no errors, warnings)
-- [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered
-
-Can't check all boxes? You skipped TDD. Start over.
-
-## Red Flags - STOP and Start Over
-
-- Code before test, test written after, or a test that passes immediately or fails for reasons you can't explain
-- Tests added "later", or rationalized as "just this once"
-- "Keep as reference" or "adapt existing code" instead of deleting it
-- "Already spent X hours, deleting is wasteful" — sunk cost, delete anyway
-
-**All of these mean: Delete code. Start over with TDD.**
-
-## Debugging Integration
-
-Bug found? Use the systematic-debugging skill to reproduce it as a failing test first, then follow the Red-Green-Refactor cycle above. Never fix bugs without a test.
+- Each new behavior has a test you saw fail for the expected reason
+- The full suite passes and its output is clean
+- Edge cases and error paths the requirement implies are covered
+- Pre-existing failures are named

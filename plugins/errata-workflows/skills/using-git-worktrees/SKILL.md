@@ -1,80 +1,56 @@
 ---
 name: using-git-worktrees
-description: Use when starting feature work that needs isolation from the current workspace, or before executing implementation plans. Ensures an isolated workspace exists via native tools (--worktree/EnterWorktree) or a git worktree fallback.
+description: Use when work needs its own checkout - the user or project asks for a worktree, several sessions run in one repository, or the current checkout has work that must not be disturbed. Covers native tools (--worktree, EnterWorktree), a git fallback, and checks on the base commit and test baseline.
 ---
 
 # Using Git Worktrees
 
-## Overview
+A worktree is a second checkout of the same repository. It is worth its setup cost when something else is using the current one. For ordinary feature work a branch is enough: `git switch -c <name>`.
 
-Ensure work happens in an isolated workspace. Prefer native tools (`--worktree`/EnterWorktree). Fall back to manual git worktrees only when no native tool is available.
+EnterWorktree is meant for when the user or the project's instructions ask for a worktree. If neither did and you think one is needed, say why in a line and ask.
 
-**Core principle:** Detect existing isolation first. Then use native tools. Then fall back to git. Never fight the harness.
-
-## Step 0: Detect Existing Isolation
-
-Check before creating anything — including whether the session itself started with `--worktree`/EnterWorktree, which already puts you in one:
+## 1. Check where you are
 
 ```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-git rev-parse --show-superproject-working-tree 2>/dev/null  # non-empty = submodule, not a worktree
+[ "$(cd "$(git rev-parse --git-dir)" && pwd -P)" = "$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" ] && echo "main checkout" || echo "already in a worktree"
+git rev-parse --show-superproject-working-tree   # non-empty: a submodule, not a worktree
+git rev-parse HEAD                               # START_HEAD, for step 3
 ```
 
-**`GIT_DIR != GIT_COMMON` (and not a submodule), or session started with `--worktree`/EnterWorktree:** already isolated — skip to Step 2, do not create another worktree.
+Already in a worktree: do not create another, go to step 4.
 
-**`GIT_DIR == GIT_COMMON` (or a submodule):** normal checkout. Ask consent unless the user already stated a preference: "Would you like me to set up an isolated worktree? It protects your current branch from changes." Declined -> work in place, skip to Step 2.
+## 2. Create it
 
-## Step 1a: Native Tools (preferred)
+**Native, preferred.** `EnterWorktree(name: "<name>")` in a session, or `claude --worktree <name>` when starting one. Both create `.claude/worktrees/<name>/` on branch `worktree-<name>`, and edits to the main checkout are blocked while you are inside.
 
-`claude --worktree <name>` (alias `-w`) or `EnterWorktree(name: <name>)` creates `.claude/worktrees/<name>/` on branch `worktree-<name>`; reusing a name reopens that worktree. Base ref follows `worktree.baseRef`: `"fresh"` = remote default branch (local HEAD if no remote), `"head"` = current HEAD. `.worktreeinclude` (gitignore syntax, repo root) copies gitignored files like `.env` into new worktrees. `EnterWorktree(path: <path>)` enters a worktree already listed by `git worktree list` under `.claude/worktrees/`. While isolated, Edit/Write/NotebookEdit into the main checkout and Bash whose cwd or git target is the main checkout are blocked — enforced, not a convention.
-
-Have a native tool? Use it, skip to Step 2. Only fall through to 1b with none available.
-
-## Step 1b: Git Worktree Fallback
-
-Default to `.claude/worktrees/` (harness-recognised) and verify it's ignored first:
+**Fallback,** when no native tool is available:
 
 ```bash
-git check-ignore -q .claude/worktrees || { echo ".claude/worktrees" >> .gitignore; git add .gitignore; git commit -m "chore: ignore worktree directory"; }
-git worktree add .claude/worktrees/<branch> -b <branch>
-cd .claude/worktrees/<branch>
+git check-ignore -q .claude/worktrees/ || echo ".claude/worktrees/" >> .git/info/exclude
+git worktree add .claude/worktrees/<name> -b <branch>
+cd .claude/worktrees/<name>
 ```
 
-**Sandbox fallback:** `git worktree add` denied by sandbox -> tell the user, work in the current directory instead.
+If the sandbox refuses, tell the user and work on a branch in the current checkout.
 
-## Step 2: Project Setup
+## 3. Check the base commit
+
+Native worktrees start from the remote's default branch unless the setting `worktree.baseRef` is `"head"`, so local commits you have not pushed, such as a plan you just wrote, are missing. In the new worktree:
 
 ```bash
-if [ -f package.json ]; then npm install; fi
-if [ -f Cargo.toml ]; then cargo build; fi
-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
-if [ -f go.mod ]; then go mod download; fi
+git merge-base --is-ancestor <START_HEAD> HEAD && echo "has your local commits"
 ```
 
-## Step 3: Verify Clean Baseline
+If it does not have them and they matter: `git merge --ff-only <START_HEAD>`. If that refuses, the histories diverged; ask which one to build on.
 
-```bash
-npm test / cargo test / pytest / go test ./...
-```
+## 4. Set up and take a baseline
 
-Fail -> report failures, ask whether to proceed or investigate. Pass -> report ready: path, test count, feature name.
+Gitignored files are not copied. A `.worktreeinclude` file in the repository root (gitignore syntax) makes native worktrees copy ones like `.env`; with the fallback, copy them yourself. Install dependencies the way the project does it: lockfile, README, or CI config.
 
-## Quick Reference
+Run the test suite before changing anything. If it already fails, record which tests fail and tell the user; without that record every later failure is ambiguous.
 
-| Situation | Action |
-|-----------|--------|
-| Already isolated, or in a submodule | Step 0 handles it — skip creation, or treat as normal repo |
-| Native tool available | Use it (Step 1a) |
-| No native tool | Git fallback (Step 1b) |
-| Permission error on `git worktree add` | Sandbox fallback, work in place |
+Two worktrees still share ports, databases and caches. Give each its own if both will run.
 
-## Red Flags
+## Leaving
 
-**Never:**
-- Use `git worktree add` when `--worktree`/EnterWorktree is available — the #1 mistake
-- Remove a worktree from inside it (see finishing-a-development-branch)
-- Proceed with failing tests without asking
-
-**Always:** run Step 0 detection first, prefer native tools over the git fallback, verify the fallback directory is ignored, verify a clean test baseline.
+Integration and removal belong to finishing-a-development-branch. ExitWorktree removes only a worktree that EnterWorktree created in the same session; one entered with `path` or created with git is removed with `git worktree remove` from outside it.

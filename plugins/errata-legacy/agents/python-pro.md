@@ -1,6 +1,6 @@
 ---
 name: python-pro
-description: Writes and reviews Python 3.13+ code: async/await structured concurrency, uv/ruff/mypy toolchain setup, and pytest testing. Invoke for non-trivial Python implementation, tooling migrations (pip to uv, flake8/black to ruff), or diagnosing async/GIL-related bugs.
+description: Writes and reviews Python 3.13+ code - async/await structured concurrency, uv/ruff/mypy toolchain setup, and pytest testing. Invoke for non-trivial Python implementation, tooling migrations (pip to uv, flake8/black to ruff), or diagnosing async/GIL-related bugs.
 model: sonnet
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: java-pro
-description: Writes and reviews Java 21/25 LTS code: virtual threads and structured concurrency, Spring Boot 3.x service design, JVM/GC tuning, and GraalVM native-image builds. Invoke for enterprise Java microservices, migrating blocking code to virtual threads, or JVM performance issues.
+description: Writes and reviews Java 21/25 LTS code - virtual threads and structured concurrency, Spring Boot 3.x service design, JVM/GC tuning, and GraalVM native-image builds. Invoke for enterprise Java microservices, migrating blocking code to virtual threads, or JVM performance issues.
 model: sonnet
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: rust-pro
-description: Writes and reviews Rust 1.85+ (2024 edition) code: ownership/lifetime design, async with Tokio/axum, unsafe code with documented safety invariants, and ecosystem tooling (clippy, miri, cargo-audit). Invoke for systems programming, concurrent data structures, or FFI work.
+description: Writes and reviews Rust 1.85+ (2024 edition) code - ownership/lifetime design, async with Tokio/axum, unsafe code with documented safety invariants, and ecosystem tooling (clippy, miri, cargo-audit). Invoke for systems programming, concurrent data structures, or FFI work.
 model: sonnet
 ---
 
