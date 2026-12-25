@@ -17,9 +17,11 @@ Batch cut from an edit decision list (`cuts.txt` lines: `start,end,label`):
 
 ```bash
 while IFS=, read -r start end label; do
-  ffmpeg -i raw.mp4 -ss "$start" -to "$end" -c copy "segments/${label}.mp4"
+  ffmpeg -nostdin -i raw.mp4 -ss "$start" -to "$end" -c copy "segments/${label}.mp4"
 done < cuts.txt
 ```
+
+`-nostdin` is required: otherwise ffmpeg reads the loop's stdin and can swallow lines of `cuts.txt`.
 
 Concatenate segments (same codec/params required for `-c copy`):
 
@@ -73,10 +75,10 @@ Center crop keeps the middle of the frame; subjects off-center need an x-offset 
 
 ## Detection
 
-Scene changes (threshold 0.3 = moderate sensitivity; timestamps appear in `showinfo` output on stderr):
+Scene changes (threshold 0.3 = moderate sensitivity; timestamps appear in `showinfo` output on stderr; `-fps_mode` needs FFmpeg 5.1+, and `-vsync` is gone in 9.0):
 
 ```bash
-ffmpeg -i input.mp4 -vf "select='gt(scene,0.3)',showinfo" -vsync vfr -f null - 2>&1 | grep showinfo
+ffmpeg -i input.mp4 -vf "select='gt(scene,0.3)',showinfo" -fps_mode vfr -f null - 2>&1 | grep showinfo
 ```
 
 Silence (segments quieter than -30 dB lasting at least 2 s; useful for cutting dead air):
@@ -108,4 +110,4 @@ with open("voiceover.mp3", "wb") as f:
     f.write(resp.content)
 ```
 
-`stability` and `similarity_boost` range 0-1. As of mid-2026 ElevenLabs recommends `eleven_flash_v2_5` over the functionally equivalent but slower `eleven_turbo_v2_5`; `eleven_v3` tops speech quality but is not built for real-time use. Check the models endpoint for current ids.
+`stability` and `similarity_boost` range 0-1. ElevenLabs recommends `eleven_flash_v2_5` over the functionally equivalent but slower `eleven_turbo_v2_5`; `eleven_v4` now tops speech quality (above `eleven_v3`), but the v4 models (`eleven_v4`, `eleven_v4_turbo`) are documented for the Text to Dialogue API, not this endpoint. Check the models endpoint for current ids.

@@ -5,7 +5,7 @@ description: Use when creating reproducible cross-platform (macOS/Linux) dev env
 
 # Flox Environments
 
-Flox creates reproducible development environments defined in a single TOML manifest, built on Nix (150,000+ packages), working identically on macOS and Linux without containers. Environments live in `.flox/env/manifest.toml` and are entered with `flox activate`.
+Flox creates reproducible development environments defined in a single TOML manifest, built on Nix (150,000+ packages), working identically on macOS (Apple silicon) and Linux without containers. Flox 1.21.0 was the last release supporting Intel Macs (`x86_64-darwin`). Environments live in `.flox/env/manifest.toml` and are entered with `flox activate`.
 
 Key paths:
 - `.flox/env/manifest.toml` — environment definition (commit this)
@@ -17,7 +17,7 @@ Key paths:
 
 ```bash
 flox init                       # Create new environment
-flox search <package> [--all]   # Search packages (case-sensitive; --all for broader search)
+flox search <package> [--all]   # Search packages (case-sensitive; --all shows every result, default 10)
 flox show <package>             # Show available versions
 flox install <package>          # Add a package
 flox list                       # List installed packages
@@ -35,6 +35,7 @@ flox activate -r owner/env-name # Activate a remote FloxHub environment
 
 ```toml
 # .flox/env/manifest.toml
+schema-version = "1.10.0"   # required; newer fields need newer values (latest: 1.19.0)
 
 [install]
 ripgrep.pkg-path = "ripgrep"
@@ -56,7 +57,7 @@ common = """
 """
 
 [options]
-systems = ["x86_64-linux", "aarch64-linux", "x86_64-darwin", "aarch64-darwin"]
+systems = ["x86_64-linux", "aarch64-linux", "aarch64-darwin"]
 ```
 
 Rule of thumb: if it should happen automatically, put it in `[hook]`; if the user should be able to type it, put it in `[profile]`. Hook-defined functions are NOT available in the interactive shell.
@@ -71,7 +72,7 @@ nodejs.pkg-path = "nodejs"
 nodejs.version = "^20.0"          # Semver range: latest 20.x
 
 postgres.pkg-path = "postgresql"
-postgres.version = "16.2"         # Exact version
+postgres.version = "16.2"         # 16.2.x (omitted fields are wildcards)
 ```
 
 ### Platform-specific packages
@@ -81,13 +82,9 @@ postgres.version = "16.2"         # Exact version
 valgrind.pkg-path = "valgrind"
 valgrind.systems = ["x86_64-linux", "aarch64-linux"]
 
-# macOS frameworks
-Security.pkg-path = "darwin.apple_sdk.frameworks.Security"
-Security.systems = ["x86_64-darwin", "aarch64-darwin"]
-
 # GNU tools on macOS (where BSD defaults differ)
 coreutils.pkg-path = "coreutils"
-coreutils.systems = ["x86_64-darwin", "aarch64-darwin"]
+coreutils.systems = ["aarch64-darwin"]
 ```
 
 ### Conflict resolution
@@ -237,7 +234,7 @@ Commit `.flox/` to git; collaborators run `git clone && flox activate`. For reus
 
 ```toml
 [include]
-base.floxhub = "myorg/python-base"
+environments = [{ remote = "myorg/python-base" }]
 
 [install]
 fastapi.pkg-path = "python311Packages.fastapi"   # additions on top of base
@@ -257,7 +254,7 @@ fastapi.pkg-path = "python311Packages.fastapi"   # additions on top of base
 flox list -c                      # Show raw manifest
 flox activate -- which python     # Check which binary resolves
 flox activate -- env | grep FLOX  # See Flox environment variables
-flox search <package> --all       # Broader search (search is case-sensitive)
+flox search <package> --all       # All results (search is case-sensitive)
 ```
 
 Common issues:

@@ -30,7 +30,7 @@ Your test (Python)
 | Framework | AutomationId source | Reliability | Notes |
 |-----------|---------------------|-------------|-------|
 | WPF | `x:Name` maps directly | Excellent | |
-| WinForms | `AccessibleName` = AutomationId | Good | |
+| WinForms | `Control.Name` = AutomationId | Good | `AccessibleName` sets the UIA Name |
 | UWP / WinUI 3 | native | Excellent | |
 | Qt 6.x | native | Excellent | Accessibility on by default; class names are `Qt6*` |
 | Qt 5.15+ | `objectName` / `accessibleName` | Good | Improved Accessibility module |
@@ -68,8 +68,9 @@ The single most impactful thing is giving every interactive control a stable Aut
 ### WinForms
 
 ```csharp
-usernameInput.AccessibleName = "usernameInput";
-btnLogin.AccessibleName = "btnLogin";
+// Name becomes AutomationId (the designer sets it automatically)
+usernameInput.Name = "usernameInput";
+btnLogin.Name = "btnLogin";
 ```
 
 ### Win32 / MFC
@@ -243,14 +244,14 @@ void setTestId(QWidget* w, const char* id) {
 
 ### Qt-Specific Quirks
 
-**QComboBox** — the dropdown is a separate top-level window whose class varies by Qt version (`Qt5QWindowIcon` vs `Qt6QWindowIcon`):
+**QComboBox** — the dropdown is a separate top-level window whose class embeds the full Qt version (e.g. `Qt5152QWindowPopupDropShadowSaveBits` for 5.15.2):
 
 ```python
 from pywinauto import Desktop
 
 def select_combo_item(page, combo_spec, item_text):
     page.click(combo_spec)
-    popup = Desktop(backend="uia").window(class_name_re="Qt[56]QWindowIcon")
+    popup = Desktop(backend="uia").window(class_name_re=r"Qt\d+d?QWindowPopup.*")
     popup.wait("visible", timeout=5)
     popup.child_window(title=item_text).click_input()
 ```
@@ -346,9 +347,20 @@ def restrict_process(pid: int):
             ("SchedulingClass",         wt.DWORD),
         ]
 
-    info = JOBOBJECT_BASIC_LIMIT_INFORMATION()
-    info.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-    if not kernel32.SetInformationJobObject(job, 2, ctypes.byref(info), ctypes.sizeof(info)):
+    # KILL_ON_JOB_CLOSE is accepted only through the extended structure (info class 9)
+    class JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+        _fields_ = [
+            ("BasicLimitInformation", JOBOBJECT_BASIC_LIMIT_INFORMATION),
+            ("IoInfo",                ctypes.c_ulonglong * 6),
+            ("ProcessMemoryLimit",    ctypes.c_size_t),
+            ("JobMemoryLimit",        ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed",     ctypes.c_size_t),
+        ]
+
+    info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+    info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not kernel32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)):
         raise ctypes.WinError()
     kernel32.AssignProcessToJobObject(job, hproc)
     kernel32.CloseHandle(hproc)

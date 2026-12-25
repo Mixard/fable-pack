@@ -65,7 +65,7 @@ details = conn.get_transcode_details(job_id)
 | `coll.get_audios()` / `get_audio(id)` | `list[Audio]` / `Audio` | |
 | `coll.get_images()` / `get_image(id)` | `list[Image]` / `Image` | |
 | `coll.upload(url=None, file_path=None, media_type=None, name=None, description=None, callback_url=None)` | `Video\|Audio\|Image` | `media_type` auto-detected if omitted; URL, YouTube URL, or local path |
-| `coll.search(query, search_type, index_type, score_threshold, namespace, scene_index_id, ...)` | `SearchResult` | Semantic only; keyword/scene raise `NotImplementedError` |
+| `coll.search(query, search_type, index_type, score_threshold, namespace, scene_index_id, ...)` | `SearchResult` | Legacy route (semantic only; keyword raises `NotImplementedError`); without legacy args uses Search V2 -> `SearchResponse` |
 | `coll.generate_image(prompt, aspect_ratio="1:1")` | `Image` | |
 | `coll.generate_video(prompt, duration=5)` | `Video` | Plan-gated |
 | `coll.generate_music(prompt, duration=5)` | `Audio` | |
@@ -89,20 +89,20 @@ Properties: `id`, `collection_id`, `name`, `description`, `length` (float second
 | `video.generate_stream(timeline=None)` | `str` | Stream URL; `timeline=[(start, end), ...]` streams only those segments |
 | `video.play()` | `str` | Open stream in browser, returns player URL |
 | `video.index_spoken_words(language_code=None, segmentation_type=SegmentationType.sentence, force=False, callback_url=None)` | `None` | Speech index; `force=True` skips "already exists" error |
-| `video.index_scenes(extraction_type, prompt, extraction_config, metadata, model_name, name, scenes, callback_url)` | `str` | Returns `scene_index_id`; no `force` param — see search.md |
+| `video.index_scenes(extraction_type, extraction_config, prompt, metadata, model_name, model_config, name, scenes, callback_url)` | `str` | Returns `scene_index_id`; no `force` param — see search.md |
 | `video.index_visuals(prompt, batch_config, ...)` | `str` | Returns scene_index_id |
 | `video.index_audio(prompt, model_name, ...)` | `str` | LLM audio index, returns scene_index_id |
 | `video.get_transcript(start=None, end=None)` | `list[dict]` | Timestamped transcript |
 | `video.get_transcript_text(start=None, end=None)` | `str` | Plain transcript |
 | `video.generate_transcript(force=None)` | `dict` | |
 | `video.translate_transcript(language, additional_notes)` | `list[dict]` | |
-| `video.search(query, search_type, index_type, filter, **kwargs)` | `SearchResult` | Raises `InvalidRequestError` "No results found" on no match |
+| `video.search(query, search_type, index_type, filter, **kwargs)` | `SearchResult` | Legacy route; raises `InvalidRequestError` "No results found" on no match. Without legacy args uses Search V2 -> `SearchResponse` |
 | `video.add_subtitle(style=SubtitleStyle())` | `str` | Burned-in subtitles, returns stream URL |
 | `video.generate_thumbnail(time=None)` | `str\|Image` | |
 | `video.get_thumbnails()` | `list[Image]` | |
 | `video.extract_scenes(extraction_type, extraction_config)` | `SceneCollection` | |
 | `video.reframe(start, end, target, mode, callback_url)` | `Video\|None` | See below |
-| `video.clip(prompt, content_type, model_name)` | `str` | Prompt-generated clip, returns stream URL |
+| `video.clip(prompt, content_type, model_name)` | `SearchResult` | Prompt-generated clip; `.compile()` for a stream URL. `content_type`: `spoken`, `visual`, `multimodal` |
 | `video.insert_video(video, timestamp)` | `str` | |
 | `video.download(name=None)` | `dict` | |
 | `video.delete()` | `None` | |
@@ -141,7 +141,7 @@ Methods: `generate_url()` (signed URL), `delete()`.
 ```python
 results = video.search(
     query="your query",
-    search_type=SearchType.semantic,     # semantic, keyword, scene, llm
+    search_type=SearchType.semantic,     # semantic or keyword; routes to legacy_search()
     index_type=IndexType.spoken_word,    # spoken_word or scene
     result_threshold=None,               # max results
     score_threshold=None,                # minimum relevance score
@@ -186,7 +186,7 @@ Methods: `refresh() -> Meeting`, `wait_for_status(target_status, timeout=14400, 
 
 ```python
 from videodb import (
-    SearchType,         # semantic, keyword, scene (may need paid plan), llm
+    SearchType,         # semantic, keyword
     IndexType,          # spoken_word, scene
     SceneExtractionType,  # shot_based, time_based, transcript
     MediaType,          # video, audio, image
@@ -219,7 +219,8 @@ from videodb.exceptions import (
     AuthenticationError,   # missing/invalid VIDEO_DB_API_KEY
     InvalidRequestError,   # bad URL/format/params; also "No results found" on search
     RequestTimeoutError,   # server timeout
-    SearchError,           # e.g. searching before indexing
+    JobTimeoutError,       # 0.5.2+, polling deadline hit; subclass of RequestTimeoutError; has output_url, job_id
+    SearchError,           # invalid search type, or compile() with no shots
     VideodbError,          # base class; server/network/generic
 )
 ```

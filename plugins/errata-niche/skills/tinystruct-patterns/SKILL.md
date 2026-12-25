@@ -104,7 +104,7 @@ public String upload(Request<?, ?> request) throws ApplicationException {
 
 ## MCP Server and Tools Integration
 
-tinystruct provides native support for the Model Context Protocol (MCP) starting with SDK version **`1.7.26`**. The MCP APIs (`org.tinystruct.mcp.MCPTool`, `MCPServer`, `MCPException`) are included directly in the core dependency:
+tinystruct provides native support for the Model Context Protocol (MCP); use SDK version **`1.7.26`** or later (latest on Maven Central: `1.8.5`). The MCP APIs (`org.tinystruct.mcp.MCPTool`, `MCPServer`, `MCPException`) are included directly in the core dependency:
 
 ```xml
 <dependency>

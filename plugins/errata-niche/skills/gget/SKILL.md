@@ -18,16 +18,16 @@ Use a dedicated workflow instead when the task requires regulated clinical inter
 
 ## Installation
 
-Use a clean Python environment. The upstream databases queried by `gget` change over time — upgrade and re-check module docs before relying on an older environment.
+Use a clean Python 3.12+ environment (required since 0.30.7). The upstream databases queried by `gget` change over time — upgrade and re-check module docs before relying on an older environment.
 
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install --upgrade gget
+python -m pip install --upgrade 'gget[search]'   # gget search needs this extra since 0.30.9
 gget --help
 
 # or with uv
-uv venv && . .venv/bin/activate && uv pip install gget
+uv venv && . .venv/bin/activate && uv pip install 'gget[search]'
 ```
 
 ## Basic Patterns

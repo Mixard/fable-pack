@@ -80,6 +80,8 @@ uc caddy config    # Show current generated Caddyfile (read-only)
 uc caddy deploy    # Deploy/upgrade Caddy across cluster
 ```
 
+Since 0.22.0 `uc caddy deploy` uses `ghcr.io/unlabs-dev/caddy-uncloud` with cluster certificate storage and needs 0.22.0 daemons on all machines. On an existing cluster, certificates are reissued unless migrated first (see the cluster storage docs).
+
 ### DNS & Context
 
 ```bash
@@ -117,7 +119,7 @@ uc ctx use prod    # Switch context
 
 ## Compose File Extensions
 
-Uncloud adds these extensions on top of Docker Compose:
+Uncloud adds these extensions on top of Docker Compose (also available: top-level `x-context`, service-level `x-pre_deploy`, and `x-command` on secrets):
 
 ### `x-ports` — publish ports with domains
 

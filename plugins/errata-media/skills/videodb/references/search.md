@@ -60,6 +60,8 @@ Multiple scene indexes per video are allowed (different prompts/extraction types
 
 ## Search types
 
+`search()` defaults to Search V2, which reads `video.understand()`/`video.index()` indexes. The calls below target the indexes above: passing `search_type`/`index_type` routes them to `legacy_search()`.
+
 All searches can raise `InvalidRequestError` "No results found" — always wrap:
 
 ```python
@@ -78,7 +80,7 @@ except InvalidRequestError as e:
 
 - **Semantic** (`SearchType.semantic`): natural-language matching over spoken content. Works best with descriptive phrases, not single keywords.
 - **Keyword** (`SearchType.keyword`): exact term/phrase matching in the transcript.
-- **Scene**: use `SearchType.semantic` with `index_type=IndexType.scene` — the reliable combination on all plans. `SearchType.scene` exists but may be unavailable on the free tier. Pass `score_threshold=0.3` or higher to filter low-relevance noise.
+- **Scene**: use `SearchType.semantic` with `index_type=IndexType.scene`. There is no `SearchType.scene`. Pass `score_threshold=0.3` or higher to filter low-relevance noise.
 
 ```python
 results = video.search(
@@ -121,4 +123,4 @@ clip_url = results.get_shots()[0].generate_stream()  # single hit
 results = coll.search(query="product demo", search_type=SearchType.semantic)
 ```
 
-Collection-level search supports only `SearchType.semantic`; `keyword` or `scene` raise `NotImplementedError`. Use `video.search()` per video for those.
+Collection-level legacy search supports only `SearchType.semantic`; `keyword` raises `NotImplementedError`. Use `video.search()` per video for those.

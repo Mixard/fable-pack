@@ -7,11 +7,11 @@ Non-destructive server-side composition: trim, sequence, and overlay assets, the
 | | `videodb.timeline.Timeline` | `videodb.editor.Timeline` (Editor API) |
 |---|---|---|
 | Import | `from videodb.timeline import Timeline` | `from videodb.editor import Timeline as EditorTimeline` |
-| Assets | `VideoAsset`, `AudioAsset`, `ImageAsset`, `TextAsset` | `CaptionAsset`, `Clip`, `Track` |
+| Assets | `VideoAsset`, `AudioAsset`, `ImageAsset`, `TextAsset` | own `VideoAsset`, `AudioAsset`, `ImageAsset`, `TextAsset` (`id=`, not `asset_id=`), `CaptionAsset`, wrapped in `Clip` on a `Track` |
 | Methods | `add_inline()`, `add_overlay()` | `add_track()` with `Track`/`Clip` |
-| Best for | Composition, overlays, multi-clip editing | Caption/subtitle styling with animations |
+| Best for | Composition, overlays, multi-clip editing | Transitions, filters, crop, volume, caption styling |
 
-`CaptionAsset` only works with the Editor API; the four standard assets only with `videodb.timeline.Timeline`.
+`CaptionAsset` only works with the Editor API; the `videodb.asset` classes only with `videodb.timeline.Timeline`.
 
 ## Timeline (videodb.timeline)
 
@@ -158,19 +158,19 @@ Generated media (`coll.generate_music/voice/sound_effect/image`) can be used as 
 
 ## Limitations
 
-Not supported by the timeline editor (fall back to local tools):
+Not supported by `videodb.timeline.Timeline`; several are available in the Editor API, otherwise fall back to local tools:
 
 | Limitation | Detail |
 |---|---|
-| Transitions/effects | No crossfades, wipes, dissolves — all cuts are hard cuts |
-| Video-on-video (PiP) | `add_inline()` accepts only `VideoAsset`; no video overlay. Image overlays can fake static PiP |
-| Speed control | No slow-mo/fast-forward/reverse; `VideoAsset` has no `speed` parameter |
-| Crop/zoom/pan | `video.reframe()` handles aspect ratio only |
-| Filters/color grading | No brightness/contrast/saturation adjustments |
+| Transitions/effects | Hard cuts only. Editor: `Clip(transition=Transition(in_=..., out=...), effect=...)` |
+| Video-on-video (PiP) | No video overlay. Editor: layer a second `Track` with `Clip(scale=..., position=...)` |
+| Speed control | No slow-mo/fast-forward/reverse in either API; no `speed` parameter |
+| Crop/zoom/pan | `video.reframe()` handles aspect ratio only. Editor: `VideoAsset(crop=Crop(...))`, `effect="zoom_in"`; keyframes via `Clip(motion=...)` (0.5.2+) |
+| Filters/color grading | None. Editor: `Clip(filter=Filter.contrast)` etc.; 3D LUT via `Lut` (0.5.2+) |
 | Animated text | `TextAsset` is static; for animated captions use `CaptionAsset` (Editor API) |
 | Mixed text styling | One `TextStyle` per `TextAsset` |
 | Blank/solid-color clips | Text/image overlays require a `VideoAsset` beneath them on the inline track |
-| Audio volume control | No `volume` parameter; audio is full volume or muted via `disable_other_tracks` |
-| Keyframe animation | Overlay properties cannot change over time |
+| Audio volume control | No `volume` parameter; muted or not via `disable_other_tracks`. Editor: `volume=` (0-5) on `VideoAsset`/`AudioAsset` |
+| Keyframe animation | Overlay properties cannot change over time. Editor: `Motion`/`Keyframe` (0.5.2+) |
 
-Constraints: audio fades capped at 5 s; overlay timestamps are absolute; inline track is video-only.
+Constraints (`videodb.timeline`): audio fades capped at 5 s; overlay timestamps are absolute; inline track is video-only.

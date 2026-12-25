@@ -34,7 +34,7 @@ function withdraw(uint256 amount) external nonReentrant {
 }
 ```
 
-OpenZeppelin's guard over a hand-rolled one; `SafeERC20` also handles non-standard tokens that return no bool.
+OpenZeppelin's guard over a hand-rolled one (since OZ 5.5 the storage-based `ReentrancyGuard` is deprecated, removal in 6.0; `ReentrancyGuardTransient` where EIP-1153 is available); `SafeERC20` also handles non-standard tokens that return no bool.
 
 ## Donation / inflation attack
 
@@ -98,12 +98,12 @@ function swap(
 
 ## Safe reserve math
 
-Naive `a * b / c` overflows on large reserves before the division applies. `FullMath.mulDiv` computes the full 512-bit intermediate:
+Naive `a * b / c` overflows on large reserves before the division applies. `mulDiv` computes the full 512-bit intermediate. Uniswap v3-core `FullMath`/`TickMath` on `main` are pragma `<0.8.0`; in 0.8 code use OpenZeppelin `Math.mulDiv` and the v3-core `0.8` branch for `TickMath`:
 
 ```solidity
-import {FullMath} from "@uniswap/v3-core/contracts/libraries/FullMath.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
-uint256 result = FullMath.mulDiv(a, b, c);
+uint256 result = Math.mulDiv(a, b, c);
 ```
 
 ## Admin controls
@@ -111,9 +111,11 @@ uint256 result = FullMath.mulDiv(a, b, c);
 `Ownable2Step` requires explicit acceptance by the new owner, preventing transfers to a mistyped address. Every privileged path (fee setters, pausers, oracle updates) gets an access modifier.
 
 ```solidity
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 
 contract MyAMM is Ownable2Step {
+    constructor(address owner_) Ownable(owner_) {}   // required since OZ 5.0
     function setFee(uint256 fee) external onlyOwner { ... }
     function pause() external onlyOwner { ... }
 }
@@ -136,7 +138,7 @@ contract MyAMM is Ownable2Step {
 pip install slither-analyzer
 slither . --exclude-dependencies
 
-echidna-test . --contract YourAMM --config echidna.yaml
+echidna . --contract YourAMM --config echidna.yaml
 
 forge test --fuzz-runs 10000
 ```

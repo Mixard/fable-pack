@@ -7,7 +7,7 @@ description: Use when writing code against the VideoDB Python SDK (videodb packa
 
 Server-side video platform. Upload/ingest media, transcribe and index it, search for moments with timestamps, compose timelines, transcode and reframe, generate media with AI, ingest live streams, and record desktop sessions. Every operation returns HLS stream URLs compiled on demand — no local rendering.
 
-Trimming, concatenation, audio/music overlay, subtitles, text/image overlays, transcoding, resolution and aspect-ratio changes, transcription, and media generation are all handled server-side by VideoDB. Fall back to ffmpeg/local tools only for operations the timeline does not support: transitions, speed changes, crop/zoom, color grading, per-track volume mixing (see `references/editing.md`, Limitations).
+Trimming, concatenation, audio/music overlay, subtitles, text/image overlays, transcoding, resolution and aspect-ratio changes, transcription, and media generation are all handled server-side by VideoDB. Transitions, crop, filters and volume need the Editor API (`videodb.editor`); fall back to ffmpeg/local tools for what neither timeline supports, such as speed changes (see `references/editing.md`, Limitations).
 
 ## Setup
 
@@ -35,7 +35,7 @@ coll = conn.get_collection()  # default collection
 | Upload file/URL/YouTube | `coll.upload(url=... \| file_path=...)` -> `Video\|Audio\|Image` |
 | Transcript | `video.index_spoken_words(force=True)` then `video.get_transcript_text()` |
 | Burned-in subtitles | `video.add_subtitle(style=SubtitleStyle(...))` -> stream URL |
-| Search spoken content | `video.search(query, search_type=SearchType.semantic)` |
+| Search spoken content | `video.search(query, search_type=SearchType.semantic)` (legacy route, see gotcha 10) |
 | Search visuals | `video.index_scenes(...)` then `video.search(..., index_type=IndexType.scene, scene_index_id=...)` |
 | Compile search hits to clip | `results.compile()` -> stream URL |
 | Trim / combine / overlay | `Timeline(conn)` + `VideoAsset`/`AudioAsset`/`ImageAsset`/`TextAsset` |
@@ -47,11 +47,11 @@ coll = conn.get_collection()  # default collection
 | Dub to another language | `coll.dub_video(video_id, language_code)` |
 | Record a meeting | `coll.record_meeting(meeting_url, bot_name)` |
 | Live RTSP/RTMP stream | `coll.connect_rtstream(url, name, store=True)` |
-| Desktop capture (macOS only) | `conn.create_capture_session(...)` + `CaptureClient` |
+| Desktop capture (macOS, Windows) | `conn.create_capture_session(...)` + `CaptureClient` |
 
-Key enums (all importable from `videodb`): `SearchType` (semantic, keyword, scene, llm), `IndexType` (spoken_word, scene), `SceneExtractionType` (shot_based, time_based, transcript), `TranscodeMode` (economy, lightning), `ResizeMode` (crop, fit, pad), `ReframeMode` (simple, smart), `MediaType`, `Segmenter`, `SegmentationType`, `RTStreamChannelType`, plus `SubtitleStyle`, `TextStyle`, `VideoConfig`, `AudioConfig`.
+Key enums (all importable from `videodb`): `SearchType` (semantic, keyword), `IndexType` (spoken_word, scene), `SceneExtractionType` (shot_based, time_based, transcript), `TranscodeMode` (economy, lightning), `ResizeMode` (crop, fit, pad), `ReframeMode` (simple, smart), `MediaType`, `Segmenter`, `SegmentationType`, `RTStreamChannelType`, plus `SubtitleStyle`, `TextStyle`, `VideoConfig`, `AudioConfig`.
 
-Exceptions (`videodb.exceptions`): `AuthenticationError`, `InvalidRequestError`, `RequestTimeoutError`, `SearchError`, `VideodbError` (base).
+Exceptions (`videodb.exceptions`): `AuthenticationError`, `InvalidRequestError`, `RequestTimeoutError`, `JobTimeoutError` (0.5.2+, subclass of `RequestTimeoutError`), `SearchError`, `VideodbError` (base).
 
 ## Gotchas
 
@@ -74,12 +74,13 @@ Exceptions (`videodb.exceptions`): `AuthenticationError`, `InvalidRequestError`,
 3. `video.search()` raises `InvalidRequestError` with message "No results found" when nothing matches. Wrap in try/except and treat that message as an empty result set (`shots = []`); re-raise anything else.
 4. `reframe()` is slow server-side work — minutes for long videos, can time out. Limit with `start`/`end`, or pass `callback_url` (then it returns `None` and delivers via webhook).
 5. Timeline assets are not validated: negative `start` is silently accepted and produces broken output. Ensure `start >= 0`, `start < end`, `end <= video.length` before building `VideoAsset`.
-6. `coll.search()` supports only `SearchType.semantic`; keyword and scene search at collection level raise `NotImplementedError` — use `video.search()` per video.
+6. `coll.search()` with `search_type` supports only `SearchType.semantic`; keyword search at collection level raises `NotImplementedError` — use `video.search()` per video.
 7. `Image.url` may be `None` for generated images; use `image.generate_url()` for a signed URL.
 8. `generate_video()` and `create_collection()` are plan-gated — "Operation not allowed" / "maximum limit" errors mean plan limits, not bugs.
-9. For scene search, prefer `SearchType.semantic` with `index_type=IndexType.scene` (works on all plans; `SearchType.scene` may be paid-only) and pass `score_threshold=0.3` or higher to cut noise.
+9. For scene search, use `SearchType.semantic` with `index_type=IndexType.scene` (there is no `SearchType.scene`) and pass `score_threshold=0.3` or higher to cut noise.
+10. `search()` defaults to Search V2 (`video.understand()` -> `video.index()`, then `search(query, top_k=...)`). Passing `search_type`, `index_type`, `result_threshold` or `scene_index_id` routes to `legacy_search()`, which is what reads `index_spoken_words()`/`index_scenes()` indexes; prefer calling `legacy_search()` for them, since `score_threshold`/`filter` alone do not trigger the routing. Never mix legacy and V2 parameters (`ValueError`).
 
-## Desktop capture quick start (macOS only)
+## Desktop capture quick start (macOS, Windows)
 
 `scripts/ws_listener.py` connects a WebSocket and dumps all events to JSONL.
 
@@ -93,7 +94,7 @@ kill "$(cat "$STATE_DIR/videodb_ws_pid")"   # stop listener
 
 Use `--clear` for every fresh capture run so stale events do not leak into the new session. Full workflow, event schemas, and `CaptureClient` API: `references/capture.md`.
 
-Desktop capture (`videodb[capture]`) is an experimental, macOS-only surface likely to change between SDK releases.
+Desktop capture (`videodb[capture]`) is officially documented for macOS and Windows (PyPI also ships a Linux x86_64 capture binary) and is likely to change between SDK releases. The shell commands above are POSIX.
 
 ## References
 

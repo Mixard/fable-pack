@@ -1,8 +1,8 @@
 # Desktop Capture
 
-Real-time screen, microphone, and system-audio recording with live AI processing. Desktop capture supports macOS only. All events (including session lifecycle) arrive over WebSocket — no webhooks or polling needed.
+Real-time screen, microphone, and system-audio recording with live AI processing. Desktop capture is documented for macOS and Windows (`videodb-capture-bin` 0.3.8+ also ships a Linux x86_64 wheel). Events (including session lifecycle) arrive over WebSocket; `callback_url` on the session also delivers webhooks.
 
-This is an experimental, macOS-only surface likely to change between SDK releases — verify method signatures against the installed SDK version.
+This surface is likely to change between SDK releases — verify method signatures against the installed SDK version.
 
 Gotcha: the `CaptureClient` runs the local recorder binary that streams data to VideoDB. If the Python process that created it exits, the recorder is killed and capture stops silently. Run capture code as a long-lived background process (e.g. `nohup python capture_script.py &`) and block on an `asyncio.Event` with `SIGINT`/`SIGTERM` handlers until explicitly stopped.
 
@@ -53,12 +53,12 @@ recent_visual = [e for e in events if e.get("channel") == "visual_index" and e["
 2. `conn.create_capture_session(...)` with the ws_id; `conn.generate_client_token()`.
 3. Create `CaptureClient(client_token=token)`; request `"microphone"` and `"screen_capture"` permissions.
 4. `client.list_channels()`; pick mic/display/system_audio; set `channel.store = True` on channels to persist as video.
-5. `client.start_capture_session(...)`.
+5. `client.start_session(...)`.
 6. Read events until `capture_session.active` — it carries the `rtstreams[]` array. Save session ID and RTStream IDs to a file so other scripts can use them.
 7. Keep the process alive (asyncio.Event + signal handlers); write a PID file, overwritten on every run.
 8. Start AI pipelines (`index_audio`, `index_visuals`, `start_transcript` — see rtstream.md) on the RTStreams from a separate script.
 9. Process events from the JSONL per use case (keyword alerts on `transcript`, app tracking on `visual_index`, summaries on `audio_index`).
-10. To stop: SIGTERM the capture process; its handler calls `client.stop_capture()` then `client.shutdown()`.
+10. To stop: SIGTERM the capture process; its handler calls `client.stop_session()` then `client.shutdown()`.
 11. Wait for `capture_session.exported` in the events file (may take several seconds) — it carries `exported_video_id`, `stream_url`, `player_url`.
 12. Only then kill the WebSocket listener; killing it earlier loses the final video URLs.
 
@@ -75,8 +75,8 @@ ws_id = ws.connection_id          # pass to AI pipeline methods
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `conn.create_capture_session(end_user_id, collection_id, ws_connection_id, metadata)` | `CaptureSession` | `end_user_id` is required — any unique string works for testing |
-| `conn.get_capture_session(capture_session_id)` | `CaptureSession` | |
+| `conn.create_capture_session(end_user_id, collection_id, callback_url, ws_connection_id, metadata)` | `CaptureSession` | `end_user_id` is required — any unique string works for testing |
+| `conn.get_capture_session(session_id)` | `CaptureSession` | |
 | `conn.generate_client_token()` | `str` | Client-side auth token |
 | `session.get_rtstream(type)` | `list[RTStream]` | `type`: `"mic"`, `"screen"`, `"system_audio"` |
 
@@ -99,14 +99,12 @@ system_audio = channels.system_audio.default
 # channel props: ch.id, ch.type ("mic"|"display"|"system_audio"), ch.name, ch.store (bool)
 # Without store=True a stream is processed in real time but not saved.
 
+if display:
+    display.is_primary = True   # primary_video_channel_id= is deprecated
 selected = [c for c in [mic, display, system_audio] if c]
-await client.start_capture_session(
-    capture_session_id=session.id,
-    channels=selected,
-    primary_video_channel_id=display.id if display else None,
-)
+await client.start_session(capture_session_id=session.id, channels=selected)
 # ... later:
-await client.stop_capture()
+await client.stop_session()
 await client.shutdown()
 ```
 

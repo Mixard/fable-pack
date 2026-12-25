@@ -25,12 +25,13 @@ Protect a route subtree with `authenticate("jwt") { ... }` nested inside `route`
 ```kotlin
 fun Application.configureAuthentication() {
     val jwtSecret = environment.config.property("jwt.secret").getString()
+    val jwtAudience = environment.config.property("jwt.audience").getString()
     install(Authentication) {
         jwt("jwt") {
             realm = environment.config.property("jwt.realm").getString()
             verifier(
                 JWT.require(Algorithm.HMAC256(jwtSecret))
-                    .withAudience(environment.config.property("jwt.audience").getString())
+                    .withAudience(jwtAudience)
                     .withIssuer(environment.config.property("jwt.issuer").getString())
                     .build()
             )
@@ -47,7 +48,7 @@ fun Application.configureAuthentication() {
 }
 ```
 
-`validate` returning `null` rejects the request even when the token's signature verified correctly — this is where audience/claim checks belong, and forgetting an `else null` branch silently accepts any signed token regardless of claims.
+`validate` returning `null` rejects the request even when the token's signature verified correctly — this is where audience/claim checks belong, so return a principal only when they pass.
 
 All `environment.config.property(...)` values come back as strings — convert numbers with `.toInt()` even for things that look numeric in the YAML.
 
@@ -58,8 +59,11 @@ Handlers are matched from specific exception types down to `Throwable` as a catc
 ```kotlin
 fun Application.configureStatusPages() {
     install(StatusPages) {
-        exception<ContentTransformationException> { call, cause ->
+        exception<BadRequestException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, "Invalid request body: ${cause.message}")
+        }
+        exception<ContentTransformationException> { call, _ ->
+            call.respond(HttpStatusCode.UnsupportedMediaType)
         }
         exception<IllegalArgumentException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, cause.message ?: "Bad request")
@@ -75,7 +79,7 @@ fun Application.configureStatusPages() {
 }
 ```
 
-`ContentTransformationException` is what `call.receive<T>()` throws on malformed bodies — register it alongside `IllegalArgumentException` and a `Throwable` catch-all. StatusPages picks the handler whose registered class is nearest to the thrown exception in its class hierarchy (`selectNearestParentClass`, unchanged from Ktor 1.x through 3.5); registration order in `install` is irrelevant, so `exception<Throwable>` is a safe catch-all wherever it sits. `require(...)` in a handler surfaces as 400 for free via the `IllegalArgumentException` handler.
+With ContentNegotiation, `call.receive<T>()` throws `BadRequestException` on malformed bodies, and `ContentTransformationException` when no converter handles the request's content type; neither is an `IllegalArgumentException`, so without their own handlers the `Throwable` catch-all turns them into 500. StatusPages picks the handler whose registered class is nearest to the thrown exception in its class hierarchy (`selectNearestParentClass`, unchanged from Ktor 1.x through 3.5); registration order in `install` is irrelevant, so `exception<Throwable>` is a safe catch-all wherever it sits. `require(...)` in a handler surfaces as 400 for free via the `IllegalArgumentException` handler.
 
 ## CORS
 
@@ -108,7 +112,7 @@ fun Application.configureWebSockets() {
 }
 ```
 
-`masking = false` is correct for the server side — RFC 6455 requires client-to-server frames to be masked but forbids masking on server-to-server frames; setting `masking = true` here produces frames some clients reject.
+`masking = false` is correct for the server side — RFC 6455 requires client-to-server frames to be masked but forbids masking on server-to-client frames; setting `masking = true` here produces frames some clients reject.
 
 Iterating `connections` while broadcasting needs a snapshot under lock, or a `ConcurrentModificationException` hits when a client disconnects mid-broadcast:
 
@@ -125,7 +129,7 @@ The default `client` inside `testApplication` has no content negotiation install
 test("protected route requires JWT") {
     testApplication {
         application { /* configureAuthentication(), configureRouting(), etc. */ }
-        val response = client.post("/users") { setBody(CreateUserRequest("Alice", "a@example.com")) }
+        val response = client.post("/users")
         response.status shouldBe HttpStatusCode.Unauthorized
     }
 }
